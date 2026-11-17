@@ -14,3 +14,4 @@ export { Modal } from './Modal';
 export { FilePicker } from './FilePicker';
 export { Timeline, Step, type StepState } from './Timeline';
 export { CopyButton } from './CopyButton';
+export { SocialLinks } from './SocialLinks';

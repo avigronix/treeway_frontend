@@ -149,6 +149,23 @@ export function CompanyPanel({ data }: { data: AdminSettings }) {
             placeholder: 'https://chat.whatsapp.com/...',
           })}
         </div>
+        <div className="grid grid-cols-1 gap-3 desk:grid-cols-3">
+          {field('youtube', 'YouTube channel link', {
+            type: 'url',
+            autoCapitalize: 'none',
+            placeholder: 'https://youtube.com/@...',
+          })}
+          {field('facebook', 'Facebook page link', {
+            type: 'url',
+            autoCapitalize: 'none',
+            placeholder: 'https://facebook.com/...',
+          })}
+          {field('instagram', 'Instagram page link', {
+            type: 'url',
+            autoCapitalize: 'none',
+            placeholder: 'https://instagram.com/...',
+          })}
+        </div>
         <div className="grid grid-cols-1 gap-3 desk:grid-cols-[2fr_1fr]">
           {field('address', 'Company address (printed on every invoice and the website)', {
             placeholder: 'Shop no., street, city, district, state, PIN code',

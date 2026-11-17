@@ -21,6 +21,12 @@ export const OTP_RE = /^\d{6}$/;
 export const UPI_RE = /^[A-Za-z0-9.\-_]{2,64}@[A-Za-z][A-Za-z0-9]{1,30}$/;
 export const WHATSAPP_RE =
   /^https:\/\/(chat\.whatsapp\.com|wa\.me|whatsapp\.com\/channel)\/[A-Za-z0-9/_\-?=&.]+$/;
+// Social pages: same as SOCIAL_RE in routes/companyApis.py (that site's own https link; www. / m. allowed).
+export const SOCIAL_RE = {
+  youtube: /^https:\/\/(www\.|m\.)?(youtube\.com|youtu\.be)\/[A-Za-z0-9/_\-?=&.@%]+$/,
+  facebook: /^https:\/\/(www\.|m\.)?(facebook\.com|fb\.com)\/[A-Za-z0-9/_\-?=&.@%]+$/,
+  instagram: /^https:\/\/(www\.)?instagram\.com\/[A-Za-z0-9/_\-?=&.@%]+$/,
+} as const;
 
 export const mobile = z.string().trim().regex(MOBILE_RE, 'Enter a valid 10 digit mobile number.');
 

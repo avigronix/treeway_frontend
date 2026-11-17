@@ -1,5 +1,5 @@
 import type { CompanyFields, VideoItem } from '@/api/admin';
-import { ACCOUNT_RE, IFSC_RE, MOBILE_RE, UPI_RE, WHATSAPP_RE } from '@/lib/validators';
+import { ACCOUNT_RE, IFSC_RE, MOBILE_RE, SOCIAL_RE, UPI_RE, WHATSAPP_RE } from '@/lib/validators';
 
 // Pure form checks for the admin screens (unit tested). Same rules and messages as the backend; the server
 // checks again and its answer wins.
@@ -18,6 +18,9 @@ export const COMPANY_KEYS: (keyof CompanyForm)[] = [
   'whatsapp_group',
   'address',
   'gstin',
+  'youtube',
+  'facebook',
+  'instagram',
 ];
 const EMAIL_RE = /^[^@\s]{1,64}@[^@\s]+\.[A-Za-z]{2,}$/;
 const GSTIN_RE = /^\d{2}[A-Z]{5}\d{4}[A-Z][1-9A-Z]Z[0-9A-Z]$/;
@@ -48,6 +51,12 @@ export function checkCompany(f: CompanyForm): Partial<Record<keyof CompanyForm, 
   if (f.whatsapp_group && !WHATSAPP_RE.test(f.whatsapp_group))
     e.whatsapp_group = 'Use the WhatsApp group link (https://chat.whatsapp.com/...).';
   if (f.gstin && !GSTIN_RE.test(f.gstin)) e.gstin = 'GSTIN has 15 letters and digits (like 09ABCDE1234F1Z5).';
+  if (f.youtube && !SOCIAL_RE.youtube.test(f.youtube))
+    e.youtube = 'Use the YouTube channel link (https://youtube.com/@...).';
+  if (f.facebook && !SOCIAL_RE.facebook.test(f.facebook))
+    e.facebook = 'Use the Facebook page link (https://facebook.com/...).';
+  if (f.instagram && !SOCIAL_RE.instagram.test(f.instagram))
+    e.instagram = 'Use the Instagram page link (https://instagram.com/...).';
   return e;
 }
 

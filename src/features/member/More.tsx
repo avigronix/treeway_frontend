@@ -3,7 +3,7 @@ import { Link, useNavigate } from 'react-router';
 import { useQueryClient } from '@tanstack/react-query';
 import { endSession, useMe } from '@/auth/session';
 import { Icon } from '@/components/layout/icons';
-import { Button, ButtonLink, Card, Chip, Note, SectionTitle, Skeleton } from '@/components/ui';
+import { Button, ButtonLink, Card, Chip, Note, SectionTitle, Skeleton, SocialLinks } from '@/components/ui';
 import { isInstalled, promptInstall, useCanInstall } from '@/lib/install';
 import { formatCount } from '@/lib/money';
 import { useCompany } from '@/features/auth/usePublic';
@@ -160,6 +160,7 @@ export default function More() {
           ))}
         </ul>
       </Card>
+      <SocialLinks links={company} />
       <div className="flex items-center justify-between gap-2.5">
         {company?.whatsapp_group ? (
           <a

@@ -1,6 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import { Link, NavLink } from 'react-router';
-import { ButtonLink } from '@/components/ui';
+import { ButtonLink, SocialLinks } from '@/components/ui';
 import { Icon } from '@/components/layout/icons';
 import { cx } from '@/lib/cx';
 import { useCompany } from '@/features/auth/usePublic';
@@ -126,6 +126,7 @@ export function SitePage({ title, children }: { title: string; children: ReactNo
               The Power of Nature, The Wisdom of Tradition, The Promise of Growth.
             </span>
             {company?.address ? <span className="text-[13px]">{company.address}</span> : null}
+            <SocialLinks links={company} className="mt-2" />
           </div>
           <nav aria-label="Footer" className="flex flex-col gap-1.5 text-sm">
             {SITE_LINKS.map((l) => (

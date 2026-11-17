@@ -4454,6 +4454,12 @@ export interface components {
             address: string;
             /** Gstin */
             gstin: string;
+            /** Youtube */
+            youtube: string;
+            /** Facebook */
+            facebook: string;
+            /** Instagram */
+            instagram: string;
         };
         /** ComplaintCounts */
         ComplaintCounts: {
