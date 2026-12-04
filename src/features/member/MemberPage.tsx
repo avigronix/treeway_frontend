@@ -8,6 +8,7 @@ import { BottomNav } from '@/components/layout/BottomNav';
 import { Icon } from '@/components/layout/icons';
 import { TopBar } from '@/components/layout/TopBar';
 import { cx } from '@/lib/cx';
+import { CashbookBell } from '@/features/cashbook/Bell';
 import { useIsTablet } from '@/lib/useMediaQuery';
 import { rankLabel } from './rankText';
 
@@ -33,6 +34,7 @@ const GROUPS: NavGroup[] = [
     items: [
       { to: '/wallet', label: 'Wallet', icon: Icon.wallet },
       { to: '/pins', label: 'My PINs', icon: Icon.pins },
+      { to: '/gullak', label: 'Gullak', icon: Icon.gullak },
       { to: '/cashbook', label: 'Cash Book', icon: Icon.cashbook },
     ],
   },
@@ -103,6 +105,7 @@ export function MemberPage({
       label="Member menu"
       groups={me?.status === 'inactive' ? INACTIVE_GROUPS : GROUPS}
       crumbs={pathname === '/' ? [{ label: heading }] : [{ label: 'Home', to: '/' }, { label: heading }]}
+      actions={tablet ? <CashbookBell to="/cashbook?tab=updates" /> : undefined}
       user={{
         name: me?.full_name ?? '',
         role: me ? (dash ? `${me.user_code} · ${rankLabel(dash.rank_name)}` : me.user_code) : '',

@@ -27,7 +27,11 @@ function InactivePages() {
     <>
       {/* Home and "My ID Activation" show the full status themselves. */}
       {pathname === '/' || pathname.startsWith('/activate') ? null : <ActivateBanner />}
-      {isLockedForInactive(pathname) ? <ActivateFirst /> : <Outlet />}
+      {isLockedForInactive(pathname) ? (
+        <ActivateFirst gullak={pathname.startsWith('/add-funds')} />
+      ) : (
+        <Outlet />
+      )}
     </>
   );
 }

@@ -106,6 +106,7 @@ const FOR: Record<AdminPaymentRequest['purpose'], string> = {
   activation: 'Activation',
   fund: 'Add funds',
   pins: 'Buy PINs',
+  gullak: 'Gullak ₹100',
 };
 
 /** L1 on a phone: the waiting payments with Receipt / Approve / Reject. Each opens the same checked sheet as

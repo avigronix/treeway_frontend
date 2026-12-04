@@ -1,6 +1,8 @@
 import { Link } from 'react-router';
 import { ButtonLink, Card, Chip, CopyButton } from '@/components/ui';
 import { latestRequest, useActivationRequests } from '@/features/activation/useActivation';
+import { formatMoney } from '@/lib/money';
+import { useGullak } from '@/features/gullak/useGullak';
 import { MemberPage } from './MemberPage';
 
 /** On top of every member page while the ID is not active: what to do next, one tap away. */
@@ -35,8 +37,9 @@ export function ActivateBanner() {
   );
 }
 
-/** Instead of a page that needs an active ID. */
-export function ActivateFirst() {
+/** Instead of a page that needs an active ID. From "Add funds" it also offers the ₹100 Gullak, which an inactive
+ * ID can buy (Vinay + bhaiya, 4 Dec). */
+export function ActivateFirst({ gullak = false }: { gullak?: boolean }) {
   return (
     <MemberPage title="Activate your ID first" back="/" narrow>
       <Card className="items-center gap-2.5 p-5 text-center">
@@ -53,7 +56,29 @@ export function ActivateFirst() {
           Back to Home
         </ButtonLink>
       </Card>
+      {gullak && <GullakOffer />}
     </MemberPage>
+  );
+}
+
+function GullakOffer() {
+  const g = useGullak();
+  if (!g.data || !g.data.enabled) return null;
+  const mine = !!g.data.opened_at;
+  return (
+    <Card className="gap-2.5 border-gold p-5" role="region" aria-label="Gullak">
+      <div className="flex items-center justify-between gap-2">
+        <h2 className="m-0 text-[17px] font-bold">Gullak · {formatMoney(g.data.price)}</h2>
+        <Chip tone="ok">No activation needed</Chip>
+      </div>
+      <p className="m-0 text-[14px] text-mut">
+        Start now with {formatMoney(g.data.price)}: save your own earnings at {g.data.interest_percent}% a
+        year, and get a spot in the autopool (₹50 when 2 come under your spot).
+      </p>
+      <ButtonLink to="/gullak" variant={mine ? 'ghost' : 'primary'} className="w-full">
+        {mine ? 'Open my Gullak' : `Add ${formatMoney(g.data.price)} for Gullak`}
+      </ButtonLink>
+    </Card>
   );
 }
 

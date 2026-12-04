@@ -1,3 +1,5 @@
+import { UPI_RE } from '@/lib/validators';
+
 // Pure helpers for the money forms (unit tested). The server decides every limit, fee and balance; these only
 // give the member a fast, clear hint. Rupee text is handled as text (no float maths).
 
@@ -49,4 +51,27 @@ export function bankHoldHoursLeft(bankUpdatedAt: string | null | undefined, now 
   if (!bankUpdatedAt) return 0;
   const left = new Date(bankUpdatedAt).getTime() + 24 * 3600_000 - now;
   return left > 0 ? Math.ceil(left / 3600_000) : 0;
+}
+
+/** Where a withdrawal can be paid (a hint for the screen; the server decides): PAN plus bank OR UPI (Vinay 4 Dec). */
+export function canBePaid(
+  me:
+    | {
+        pan?: string | null;
+        bank_account?: string | null;
+        bank_ifsc?: string | null;
+        upi_id?: string | null;
+        upi_qr?: string | null;
+      }
+    | null
+    | undefined,
+): boolean {
+  if (!me?.pan) return false;
+  return !!(me.bank_account && me.bank_ifsc) || !!me.upi_id || !!me.upi_qr;
+}
+
+/** "" = fine. An empty UPI ID is fine (a QR alone is enough); same rule as UPI_RE on the server. */
+export function upiProblem(upi: string): string {
+  const t = upi.replace(/\s+/g, '');
+  return t && !UPI_RE.test(t) ? 'UPI ID looks wrong (example: name@okaxis).' : '';
 }

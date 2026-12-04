@@ -24,6 +24,8 @@ import { formatWhen } from '@/lib/dates';
 import { BookGone, BookView } from './BookView';
 import { ConfirmSheet, Kebab, NameSheet } from './parts';
 import { useCbAction, useToast, type Notify } from './useCashbook';
+import { Updates } from './Updates';
+import { useCbUnread } from './useUnread';
 
 // Cash Book (Vinay, 2 Nov): one page for every member and admin. The URL keeps where you are, so the phone's Back
 // works: ?biz=<business> (my books), ?tab=shared (shared with me), &book=<id> (one book).
@@ -346,7 +348,9 @@ export function CashBookScreen({ admin = false }: { admin?: boolean }) {
   const base = admin ? '/admin/cashbook' : '/cashbook';
   const [params, setParams] = useSearchParams();
   const [toast, notify] = useToast();
-  const tab = params.get('tab') === 'shared' ? 'shared' : 'mine';
+  const tabParam = params.get('tab');
+  const tab = tabParam === 'shared' || tabParam === 'updates' ? tabParam : 'mine';
+  const unread = useCbUnread().data;
   const bookId = Number(params.get('book')) || 0;
   const home = useQuery({ queryKey: qk.cbHome, queryFn: ({ signal }) => cashbookApi.home(signal) });
   const book = useQuery({
@@ -381,13 +385,16 @@ export function CashBookScreen({ admin = false }: { admin?: boolean }) {
       <Tabs
         label="Cash Book"
         value={tab}
-        onChange={(v) => setParams(v === 'shared' ? { tab: 'shared' } : {})}
+        onChange={(v) => setParams(v === 'mine' ? {} : { tab: v })}
         items={[
           { value: 'mine', label: 'My books' },
           { value: 'shared', label: 'Shared with me', count: home.data?.shared.length },
+          { value: 'updates', label: 'Updates', count: unread || undefined },
         ]}
       />
-      {home.isPending ? (
+      {tab === 'updates' ? (
+        <Updates base={base} />
+      ) : home.isPending ? (
         <SkeletonList rows={3} />
       ) : home.isError ? (
         <ErrorBox error={home.error} onRetry={() => home.refetch()} />

@@ -1,4 +1,4 @@
-import { api } from './client';
+import { api, apiEnvelope } from './client';
 import type { Schema } from './schema';
 
 export type Me = Schema<'Me'>;
@@ -42,6 +42,21 @@ export const usersApi = {
   /** OTP to the current email, then saveBank with it. Withdrawals pause for 24 h after a change. */
   bankOtp: () => api<Schema<'MaskedEmail'>>('/users/bank-detail/otp', { method: 'POST' }),
   saveBank: (body: Schema<'BankModel'>) => api<unknown>('/users/bank-detail', { method: 'PUT', json: body }),
+  /** OTP to the current email, then saveUpi with it. UPI changes do NOT pause withdrawals (Vinay 4 Dec). */
+  upiOtp: () => api<Schema<'MaskedEmail'>>('/users/upi-detail/otp', { method: 'POST' }),
+  /** UPI ID and / or QR picture. Returns the server's message ("saved" or "removed"). */
+  saveUpi: async (
+    fields: { upi_id: string; pan: string; otp: string },
+    qr: File | null,
+    removeQr: boolean,
+  ) => {
+    const form = new FormData();
+    for (const [k, val] of Object.entries(fields)) if (val) form.set(k, val);
+    if (!fields.upi_id) form.set('upi_id', ''); // empty = remove the UPI ID
+    if (qr) form.set('qr', qr);
+    else if (removeQr) form.set('qr_remove', '1');
+    return (await apiEnvelope<unknown>('/users/upi-detail', { method: 'PUT', form, timeoutMs: 60_000 })).msg;
+  },
   /** Returns a new token: every other device is logged out (token_version). */
   changePassword: (old_password: string, new_password: string) =>
     api<Schema<'TokenOnly'>>('/users/change-password', { json: { old_password, new_password } }),

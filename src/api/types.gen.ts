@@ -266,6 +266,45 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/users/upi-detail/otp": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Upi Detail Otp */
+        post: operations["upi_detail_otp_api_v1_users_upi_detail_otp_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/users/upi-detail": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        /**
+         * Upi Detail
+         * @description UPI ID and / or QR picture for withdrawals (Vinay, 4 Dec). Multipart: upi_id, pan (if none saved), otp, qr,
+         *     qr_remove=1. Needs an email OTP; unlike the bank, withdrawals do NOT pause. Both empty = UPI removed.
+         *     An old QR file is kept: a withdrawal asked before the change still shows the QR it was asked with.
+         */
+        put: operations["upi_detail_api_v1_users_upi_detail_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/users/mobile-check/{mobile}": {
         parameters: {
             query?: never;
@@ -450,7 +489,7 @@ export interface paths {
         put?: never;
         /**
          * Payment Request
-         * @description One form for: activate my ID, add funds, buy PINs. Admin checks the UTR and approves.
+         * @description One form for: activate my ID, add funds, buy PINs, buy the ₹100 Gullak. Admin checks the UTR and approves.
          */
         post: operations["payment_request_api_v1_wallet_payment_request_post"];
         delete?: never;
@@ -2520,23 +2559,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/gullak/open": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Open Gullak */
-        post: operations["open_gullak_api_v1_gullak_open_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/gullak/deposits": {
         parameters: {
             query?: never;
@@ -2546,7 +2568,10 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Deposit */
+        /**
+         * Deposit
+         * @description Active or inactive (4 Dec): only money already in the Income Wallet, i.e. the member's own earnings.
+         */
         post: operations["deposit_api_v1_gullak_deposits_post"];
         delete?: never;
         options?: never;
@@ -2744,6 +2769,66 @@ export interface paths {
         post?: never;
         /** Remove Member */
         delete: operations["remove_member_api_v1_cashbook_books__bookId__members__mobile__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cashbook/notifications": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Notifications
+         * @description Newest first: the entry as it is now, its book, and who owns it.
+         */
+        get: operations["notifications_api_v1_cashbook_notifications_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cashbook/notifications/unread": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Notifications Unread
+         * @description For the bell: how many are new (counted up to 100; the bell shows 99+).
+         */
+        get: operations["notifications_unread_api_v1_cashbook_notifications_unread_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/cashbook/notifications/read": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Notifications Read
+         * @description Marks all of mine read (the Updates tab was opened).
+         */
+        post: operations["notifications_read_api_v1_cashbook_notifications_read_post"];
+        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -3246,6 +3331,23 @@ export interface components {
             charges: number;
             /** Interest If All Withdrawn Today */
             interest_if_all_withdrawn_today: number;
+            /**
+             * Line Spots
+             * @description Autopool spots so far (spot 1 = company)
+             */
+            line_spots: number;
+            /** Full Spots */
+            full_spots: number;
+            /**
+             * Autopool Held
+             * @description ₹50s waiting in the line (members' money)
+             */
+            autopool_held: number;
+            /**
+             * Sponsor Share Held
+             * @description Sponsors' ₹50s held until those sponsors are activated
+             */
+            sponsor_share_held: number;
         };
         /**
          * AdminLedgerRow
@@ -3407,6 +3509,15 @@ export interface components {
             bank_branch: string | null;
             /** Bank Updated At */
             bank_updated_at: string | null;
+            /** Upi Id */
+            upi_id: string | null;
+            /**
+             * Upi Qr
+             * @description Private file: GET /api/v1/files/{upi_qr}
+             */
+            upi_qr: string | null;
+            /** Upi Updated At */
+            upi_updated_at: string | null;
             /** Token Version */
             token_version: number;
             /**
@@ -3633,7 +3744,7 @@ export interface components {
              * Purpose
              * @enum {string}
              */
-            purpose: "activation" | "fund" | "pins";
+            purpose: "activation" | "fund" | "pins" | "gullak";
             /** Amount */
             amount: number;
             /** Pin Qty */
@@ -3812,7 +3923,7 @@ export interface components {
             oldest_withdrawal: string | null;
             /**
              * Payment Requests By Purpose
-             * @description activation, fund, pins
+             * @description activation, fund, pins, gullak
              */
             payment_requests_by_purpose: {
                 [key: string]: number;
@@ -3942,7 +4053,7 @@ export interface components {
             amount: number;
             /**
              * Bank
-             * @description holder, account, ifsc, branch, pan at request time
+             * @description holder, account, ifsc, branch, pan, upi_id, upi_qr at request time
              */
             bank: {
                 [key: string]: unknown;
@@ -4070,6 +4181,36 @@ export interface components {
             created_at: string;
             /** Admin Name */
             admin_name: string;
+        };
+        /** AutopoolSpot */
+        AutopoolSpot: {
+            /**
+             * Position
+             * @description Place in the company line: 1 is the company's; p has 2p and 2p+1 below
+             */
+            position: number;
+            /**
+             * Level
+             * @description Row of the line: 1 for spot 1, 2 for spots 2-3, 3 for 4-7 ...
+             */
+            level: number;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "bought" | "regen" | "company";
+            /**
+             * Children
+             * @description 0, 1 or 2 below; 2 = full (₹50 paid, a new spot made)
+             */
+            children: number;
+            /** Full At */
+            full_at: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
         };
         /** BalanceAfter */
         BalanceAfter: {
@@ -4360,6 +4501,69 @@ export interface components {
             name: string;
         };
         /**
+         * CashBookNotification
+         * @description A new entry in a book shared with me (Vinay, 4 Dec): the entry as it is now.
+         */
+        CashBookNotification: {
+            /** Id */
+            id: number;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Read At */
+            read_at: string | null;
+            /** Entry Id */
+            entry_id: number;
+            /**
+             * Type
+             * @enum {string}
+             */
+            type: "in" | "out";
+            /** Amount */
+            amount: number;
+            /**
+             * Entry Date
+             * Format: date-time
+             */
+            entry_date: string;
+            /** Remark */
+            remark: string | null;
+            /** Book Id */
+            book_id: number;
+            /** Book Name */
+            book_name: string;
+            /** Business Name */
+            business_name: string;
+            /** Owner Mobile */
+            owner_mobile: string;
+            /**
+             * Owner Name
+             * @description The owner's Treeway name, if the number has an account
+             */
+            owner_name: string | null;
+        };
+        /** CashBookNotificationsPage */
+        CashBookNotificationsPage: {
+            /** Rows */
+            rows: components["schemas"]["CashBookNotification"][];
+            /**
+             * Total
+             * @description Rows in the whole list
+             */
+            total: number;
+            /** Page */
+            page: number;
+            /** Limit */
+            limit: number;
+            /**
+             * Next Cursor
+             * @description Send as ?cursor= for the next page; null = no more rows
+             */
+            next_cursor: string | null;
+        };
+        /**
          * CashBookSharedBook
          * @description A book someone else added this user's mobile to: view only.
          */
@@ -4383,6 +4587,14 @@ export interface components {
              * Format: date-time
              */
             updated_at: string;
+        };
+        /** CashBookUnread */
+        CashBookUnread: {
+            /**
+             * Unread
+             * @description New notifications, counted up to 100
+             */
+            unread: number;
         };
         /** Category */
         Category: {
@@ -5180,6 +5392,22 @@ export interface components {
             status: number;
             data: components["schemas"]["CashBookHome"];
         };
+        /** Envelope[CashBookNotificationsPage] */
+        Envelope_CashBookNotificationsPage_: {
+            /** Msg */
+            msg: string;
+            /** Status */
+            status: number;
+            data: components["schemas"]["CashBookNotificationsPage"];
+        };
+        /** Envelope[CashBookUnread] */
+        Envelope_CashBookUnread_: {
+            /** Msg */
+            msg: string;
+            /** Status */
+            status: number;
+            data: components["schemas"]["CashBookUnread"];
+        };
         /** Envelope[CompanyDetail] */
         Envelope_CompanyDetail_: {
             /** Msg */
@@ -5323,7 +5551,7 @@ export interface components {
             msg: string;
             /** Status */
             status: number;
-            data: components["schemas"]["GullakView"];
+            data: components["schemas"]["GullakView-Output"];
         };
         /** Envelope[GullakWithdrawn] */
         Envelope_GullakWithdrawn_: {
@@ -5954,6 +6182,43 @@ export interface components {
             /** Cleared */
             cleared: number;
         };
+        /** GullakAutopool */
+        GullakAutopool: {
+            /**
+             * Spots
+             * @description My first 100 spots, in line order
+             */
+            spots: components["schemas"]["AutopoolSpot"][];
+            /** Spot Count */
+            spot_count: number;
+            /** Full Spots */
+            full_spots: number;
+            /**
+             * Autopool Earned
+             * @description Net (after the 10% cut) from full spots
+             */
+            autopool_earned: number;
+            /**
+             * Direct Earned
+             * @description Net from my directs' Gullaks (₹45 each)
+             */
+            direct_earned: number;
+            /**
+             * Held Count
+             * @description Directs' Gullaks whose ₹50 waits for my activation
+             */
+            held_count: number;
+            /**
+             * Held For Me
+             * @description Gross held for me (paid with the 10% cut when I am activated)
+             */
+            held_for_me: number;
+            /**
+             * Line Spots
+             * @description Spots in the whole line so far
+             */
+            line_spots: number;
+        };
         /** GullakDeposit */
         GullakDeposit: {
             /** Id */
@@ -6017,15 +6282,76 @@ export interface components {
              */
             interest_from: string;
         };
+        /** GullakRequest */
+        GullakRequest: {
+            /** Id */
+            id: number;
+            /**
+             * Status
+             * @enum {string}
+             */
+            status: "pending" | "approved" | "rejected";
+            /** Utr */
+            utr: string;
+            /** Admin Remark */
+            admin_remark: string | null;
+            /**
+             * Created At
+             * Format: date-time
+             */
+            created_at: string;
+            /** Reviewed At */
+            reviewed_at: string | null;
+        };
         /** GullakView */
-        GullakView: {
+        "GullakView-Input": {
             /**
              * Enabled
-             * @description False = 'Coming soon' (opening and deposits closed; withdrawals still work)
+             * @description False = closed (buying and deposits stop; withdrawals still work)
              */
             enabled: boolean;
-            /** Opened At */
+            /**
+             * Opened At
+             * @description When the Gullak was bought (null = not yet)
+             */
             opened_at: string | null;
+            /** Price */
+            price: number;
+            /** @description My latest ₹100 Gullak payment request */
+            request: components["schemas"]["GullakRequest"] | null;
+            autopool: components["schemas"]["GullakAutopool"];
+            /** Opening Charge */
+            opening_charge: number;
+            /** Deposit Charge Percent */
+            deposit_charge_percent: number;
+            /** Interest Percent */
+            interest_percent: number;
+            /** Min Months */
+            min_months: number;
+            /** Balance */
+            balance: number;
+            /** Interest If All Withdrawn Today */
+            interest_if_all_withdrawn_today: number;
+            /** Deposits */
+            deposits: components["schemas"]["GullakDeposit"][];
+        };
+        /** GullakView */
+        "GullakView-Output": {
+            /**
+             * Enabled
+             * @description False = closed (buying and deposits stop; withdrawals still work)
+             */
+            enabled: boolean;
+            /**
+             * Opened At
+             * @description When the Gullak was bought (null = not yet)
+             */
+            opened_at: string | null;
+            /** Price */
+            price: number;
+            /** @description My latest ₹100 Gullak payment request */
+            request: components["schemas"]["GullakRequest"] | null;
+            autopool: components["schemas"]["GullakAutopool"];
             /** Opening Charge */
             opening_charge: number;
             /** Deposit Charge Percent */
@@ -6567,6 +6893,15 @@ export interface components {
             bank_branch: string | null;
             /** Bank Updated At */
             bank_updated_at: string | null;
+            /** Upi Id */
+            upi_id: string | null;
+            /**
+             * Upi Qr
+             * @description Private file: GET /api/v1/files/{upi_qr}
+             */
+            upi_qr: string | null;
+            /** Upi Updated At */
+            upi_updated_at: string | null;
             /**
              * Referral Link
              * @description Only for active IDs
@@ -6979,7 +7314,7 @@ export interface components {
              * Purpose
              * @enum {string}
              */
-            purpose: "activation" | "fund" | "pins";
+            purpose: "activation" | "fund" | "pins" | "gullak";
             /** Amount */
             amount: number;
             /** Pin Qty */
@@ -7110,6 +7445,8 @@ export interface components {
              * @description Masked account number
              */
             account: string | null;
+            /** Upi Id */
+            upi_id: string | null;
             /**
              * Created At
              * Format: date-time
@@ -7836,6 +8173,8 @@ export interface components {
             s3_level_leftover: number;
             /** Gullak Charges */
             gullak_charges: number;
+            /** Autopool Company Spots */
+            autopool_company_spots: number;
         };
         /** PnlCosts */
         PnlCosts: {
@@ -7849,11 +8188,21 @@ export interface components {
             royalty_pools: number;
             /** Gullak Interest */
             gullak_interest: number;
+            /**
+             * Gullak Sponsor And Autopool
+             * @description ₹50 sponsor + ₹50 autopool per Gullak
+             */
+            gullak_sponsor_and_autopool: number;
         };
         /** PnlIn */
         PnlIn: {
             /** Turnover */
             turnover: number;
+            /**
+             * Gullak
+             * @description ₹100 per Gullak bought (4 Dec)
+             */
+            gullak: number;
         };
         /** PnlKeptOut */
         PnlKeptOut: {
@@ -7867,6 +8216,10 @@ export interface components {
             s3_level_pool: number;
             /** Gullak Held */
             gullak_held: number;
+            /** Autopool Held */
+            autopool_held: number;
+            /** Gullak Hold */
+            gullak_hold: number;
         };
         /** PnlShop */
         PnlShop: {
@@ -9485,6 +9838,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    upi_detail_otp_api_v1_users_upi_detail_otp_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_MaskedEmail_"];
+                };
+            };
+        };
+    };
+    upi_detail_api_v1_users_upi_detail_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_List_Any__"];
                 };
             };
         };
@@ -13577,26 +13970,6 @@ export interface operations {
             };
         };
     };
-    open_gullak_api_v1_gullak_open_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            201: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Envelope_List_Any__"];
-                };
-            };
-        };
-    };
     deposit_api_v1_gullak_deposits_post: {
         parameters: {
             query?: never;
@@ -14162,6 +14535,79 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    notifications_api_v1_cashbook_notifications_get: {
+        parameters: {
+            query?: {
+                cursor?: string | null;
+                page?: number;
+                limit?: number;
+            };
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_CashBookNotificationsPage_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    notifications_unread_api_v1_cashbook_notifications_unread_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_CashBookUnread_"];
+                };
+            };
+        };
+    };
+    notifications_read_api_v1_cashbook_notifications_read_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_List_Any__"];
                 };
             };
         };

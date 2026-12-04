@@ -141,6 +141,7 @@ export default function More() {
             icon={Icon.complaints}
             right={open > 0 ? <Chip tone="wait">{open} open</Chip> : undefined}
           />
+          <Item to="/gullak" label="Gullak (save 12% a year)" icon={Icon.gullak} />
           <Item to="/cashbook" label="Cash Book" icon={Icon.cashbook} />
           <Item to="/profile" label="Profile and bank" icon={Icon.profile} />
         </ul>
@@ -149,7 +150,7 @@ export default function More() {
       <SectionTitle>Coming soon</SectionTitle>
       <Card flat>
         <ul className="m-0 list-none p-0">
-          {['Gullak savings (12% a year)', 'Repurchase income'].map((t) => (
+          {['Repurchase income'].map((t) => (
             <li
               key={t}
               className="flex min-h-[58px] items-center justify-between gap-2.5 border-b border-line2 px-3.5 py-3 last:border-b-0"

@@ -84,6 +84,7 @@ const MemberInvoice = lazy(() =>
 const AdminInvoice = lazy(() => import('@/features/shop/Invoice').then((m) => ({ default: m.AdminInvoice })));
 const AskDoctor = lazy(() => import('@/features/doctor/AskDoctor'));
 const CashBook = lazy(() => import('@/features/cashbook/CashBook'));
+const Gullak = lazy(() => import('@/features/gullak/Gullak'));
 // The admin's own Cash Book: the same screen inside the admin frame (Vinay 2 Nov: every account has one).
 const AdminCashBook = lazy(async () => {
   const { CashBookScreen } = await import('@/features/cashbook/CashBook');
@@ -205,6 +206,7 @@ export const routes: RouteObject[] = [
               { path: '/shop/orders', element: guarded(Orders) },
               { path: '/ask-doctor', element: guarded(AskDoctor) },
               { path: '/cashbook', element: guarded(CashBook) },
+              { path: '/gullak', element: guarded(Gullak) },
               { path: '*', element: guarded(NotFound) },
             ],
           },

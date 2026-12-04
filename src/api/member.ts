@@ -41,7 +41,6 @@ export const memberApi = {
   complaintsMatrix: (signal?: AbortSignal) => api<Record<string, number>>('/complaints/matrix', { signal }),
   rank: (signal?: AbortSignal) => api<MyRank>('/rank/me', { signal }),
   topSponsors: (signal?: AbortSignal) => api<TopSponsor[]>('/users/top-sponsors', { signal }),
-  gullak: (signal?: AbortSignal) => api<Schema<'GullakView'>>('/gullak', { signal }),
 };
 
 export type MyRank = Schema<'MyRank-Output'>;

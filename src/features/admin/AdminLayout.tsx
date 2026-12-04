@@ -8,6 +8,7 @@ import { Icon } from '@/components/layout/icons';
 import { cx } from '@/lib/cx';
 import { useIsTablet } from '@/lib/useMediaQuery';
 import { useAdminDashboard } from './adminData';
+import { CashbookBell } from '@/features/cashbook/Bell';
 import { searchTarget } from './adminText';
 
 // Admin frame (design AdminSide, AdminMobileDash, AdminMobileDrawer).
@@ -347,6 +348,7 @@ export default function AdminLayout() {
       groups={groups(q)}
       crumbs={crumbsFor(location.pathname)}
       search={<AdminSearch />}
+      actions={tablet ? <CashbookBell to="/admin/cashbook?tab=updates" /> : undefined}
       user={{
         name: me?.full_name ?? '',
         role: me ? `Admin · ${me.user_code}` : 'Admin',
@@ -368,7 +370,8 @@ export default function AdminLayout() {
             >
               {I.menu}
             </button>
-            <b className="text-lg text-white">Treeway Admin</b>
+            <b className="flex-1 text-lg text-white">Treeway Admin</b>
+            <CashbookBell to="/admin/cashbook?tab=updates" />
           </header>
         )}
 

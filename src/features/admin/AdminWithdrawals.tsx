@@ -21,13 +21,22 @@ import { useDebounced } from '@/lib/useDebounced';
 import { useSingleFlight } from '@/lib/useSingleFlight';
 import * as v from '@/lib/validators';
 import { useAdminRefresh, useWithdrawals } from './adminData';
+import { Receipt } from './Receipt';
 import { AdminTitle, FilterBar, CsvButton, Kpi, Kpis, Pager, Panel } from './AdminParts';
 
 // G3 "Pay withdrawals" (+ L3 phone): first send the money by bank / UPI, then enter that UTR and press Paid.
 // Reject needs a reason; the money goes back to the member's Income Wallet at once.
 
 type Status = 'pending' | 'paid' | 'rejected';
-type Bank = { holder?: string; account?: string; ifsc?: string; branch?: string; pan?: string };
+type Bank = {
+  holder?: string;
+  account?: string;
+  ifsc?: string;
+  branch?: string;
+  pan?: string;
+  upi_id?: string | null;
+  upi_qr?: string | null;
+};
 
 function Card({ w, onDone }: { w: AdminWithdrawal; onDone: (msg: string) => void }) {
   const refresh = useAdminRefresh();
@@ -83,32 +92,58 @@ function Card({ w, onDone }: { w: AdminWithdrawal; onDone: (msg: string) => void
         </b>
       </div>
       <div className="flex flex-col gap-1.5 rounded-xl bg-bg p-2.5 text-sm">
-        <div className="flex items-center justify-between gap-2">
-          <span className="min-w-0">
-            <span className="text-mut">Account </span>
-            <b className="num break-all">{bank.account ?? '–'}</b>
-          </span>
-          {bank.account && <CopyButton text={bank.account} label="Copy" />}
-        </div>
-        <div className="flex items-center justify-between gap-2">
-          <span className="min-w-0">
-            <span className="text-mut">IFSC · Name </span>
-            <b>
-              {bank.ifsc ?? '–'} · {bank.holder ?? '–'}
-            </b>
-          </span>
-          {bank.ifsc && <CopyButton text={bank.ifsc} label="Copy" />}
-        </div>
+        {bank.account ? (
+          <>
+            <div className="flex items-center justify-between gap-2">
+              <span className="min-w-0">
+                <span className="text-mut">Account </span>
+                <b className="num break-all">{bank.account}</b>
+              </span>
+              <CopyButton text={bank.account} label="Copy" />
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="min-w-0">
+                <span className="text-mut">IFSC · Name </span>
+                <b>
+                  {bank.ifsc ?? '–'} · {bank.holder ?? '–'}
+                </b>
+              </span>
+              {bank.ifsc && <CopyButton text={bank.ifsc} label="Copy" />}
+            </div>
+            <span>
+              <span className="text-mut">Branch </span>
+              {bank.branch || '–'}
+            </span>
+          </>
+        ) : (
+          <span className="text-mut">No bank account: pay by UPI</span>
+        )}
+        {bank.upi_id ? (
+          <div className="flex items-center justify-between gap-2">
+            <span className="min-w-0">
+              <span className="text-mut">UPI ID </span>
+              <b className="break-all">{bank.upi_id}</b>
+            </span>
+            <CopyButton text={bank.upi_id} label="Copy" />
+          </div>
+        ) : null}
+        {bank.upi_qr ? (
+          <details>
+            <summary className="cursor-pointer font-semibold text-g">UPI QR: tap to see</summary>
+            <div className="mt-2 max-w-60">
+              <Receipt path={bank.upi_qr} label="UPI QR" />
+            </div>
+          </details>
+        ) : null}
         <span>
-          <span className="text-mut">Branch </span>
-          {bank.branch || '–'} · <span className="text-mut">PAN </span>
+          <span className="text-mut">PAN </span>
           <b>{bank.pan ?? '–'}</b>
         </span>
       </div>
 
       {w.status === 'pending' ? (
         <>
-          <span className="text-[13px] text-mut">Pay from your bank, then enter the UTR</span>
+          <span className="text-[13px] text-mut">Pay by bank or UPI, then enter the UTR</span>
           <TextField
             label="UTR of your payment"
             autoCapitalize="characters"

@@ -12,6 +12,7 @@ export type CbBookDetail = Schema<'CashBookBookDetail'>;
 export type CbMember = Schema<'CashBookMember'>;
 export type CbEntry = Schema<'CashBookEntry'>;
 export type CbEntryBody = Schema<'CashBookEntryModel'>;
+export type CbNotification = Schema<'CashBookNotification'>;
 
 const B = '/cashbook';
 
@@ -43,4 +44,10 @@ export const cashbookApi = {
     api<unknown>(`${B}/books/${bookId}/members`, { json: { mobile } }),
   removeMember: (bookId: number, mobile: string) =>
     api<unknown>(`${B}/books/${bookId}/members/${encodeURIComponent(mobile)}`, { method: 'DELETE' }),
+
+  /** New entries in books shared with me (Vinay 4 Dec), newest first. */
+  notifications: (cursor: string | undefined, signal?: AbortSignal) =>
+    api<Page<CbNotification>>(`${B}/notifications`, { query: { cursor, limit: 30 }, signal }),
+  unread: (signal?: AbortSignal) => api<Schema<'CashBookUnread'>>(`${B}/notifications/unread`, { signal }),
+  markRead: () => api<unknown>(`${B}/notifications/read`, { method: 'POST' }),
 };

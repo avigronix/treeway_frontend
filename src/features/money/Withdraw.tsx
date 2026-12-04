@@ -27,7 +27,7 @@ import { useWalletSummary } from '@/features/member/data';
 import { WalletAmount } from '@/features/member/HomeParts';
 import { MemberPage } from '@/features/member/MemberPage';
 import { useWithdrawals } from './data';
-import { amountText, bankHoldHoursLeft, checkAmount } from './moneyForm';
+import { amountText, bankHoldHoursLeft, canBePaid, checkAmount } from './moneyForm';
 import { OtpSheet } from './OtpSheet';
 
 // C4 "Withdraw money" + C5 "Withdraw OTP". Email OTP, then the money is held at once; the team pays it to the
@@ -79,8 +79,14 @@ export default function Withdraw() {
   const balance = w.data?.income;
   const min = config?.min_withdraw;
   const pending = list.data?.rows.find((r) => r.status === 'pending');
-  const noBank = me && (!me.pan || !me.bank_account || !me.bank_ifsc);
+  const noBank = !!me && !canBePaid(me);
   const holdHours = bankHoldHoursLeft(me?.bank_updated_at);
+  const payTo = [
+    me?.bank_account ? `Bank ${me.bank_account}` : '',
+    me?.upi_id ? `UPI ${me.upi_id}` : me?.upi_qr ? 'UPI QR' : '',
+  ]
+    .filter(Boolean)
+    .join(' · ');
   const blocked = !!pending || !!noBank || holdHours > 0;
   const check = checkAmount(text, { min, balance });
 
@@ -122,7 +128,7 @@ export default function Withdraw() {
       setOtpTo(null);
       setText('');
       setDone(
-        `${formatMoney(check.amount)} is on hold now. Our team pays it to your bank; the UTR shows below.`,
+        `${formatMoney(check.amount)} is on hold now. Our team pays it to your bank or UPI; the UTR shows below.`,
       );
       await refresh();
     } catch (e) {
@@ -133,7 +139,7 @@ export default function Withdraw() {
       if (made && e instanceof ApiError && (e.isNoAnswer || e.status === 409)) {
         setOtpTo(null);
         setText('');
-        setDone(`${formatMoney(made.amount)} is on hold now. Our team pays it to your bank.`);
+        setDone(`${formatMoney(made.amount)} is on hold now. Our team pays it to your bank or UPI.`);
         return;
       }
       setOtpError(e);
@@ -144,7 +150,7 @@ export default function Withdraw() {
     <MemberPage
       narrow
       title="Withdraw money"
-      subtitle="To your bank · our team checks and pays"
+      subtitle="To your bank or UPI · our team checks and pays"
       back="/wallet"
     >
       {w.isError && <ErrorBox error={w.error} onRetry={() => w.refetch()} />}
@@ -162,7 +168,7 @@ export default function Withdraw() {
       )}
       {noBank ? (
         <Note tone="warn">
-          Add your PAN and bank details first. <Link to="/profile">Profile and bank ›</Link>
+          Add your PAN and your bank details or UPI first. <Link to="/profile">Profile and bank ›</Link>
         </Note>
       ) : pending ? (
         <Note tone="warn">
@@ -207,12 +213,13 @@ export default function Withdraw() {
               : []),
           ]}
         />
-        {me?.bank_account && (
+        {(me?.bank_account || me?.upi_id || me?.upi_qr) && (
           <div className="flex items-center justify-between gap-2 rounded-xl bg-bg p-2.5 text-sm">
             <span className="min-w-0">
-              <b>{me.bank_account}</b>
+              <b className="break-all">{payTo}</b>
               <span className="block text-xs text-mut">
-                {me.bank_holder} · {me.pan ? 'PAN added' : 'PAN missing'}
+                {me.bank_account ? `${me.bank_holder ?? ''} · ` : ''}
+                {me.pan ? 'PAN added' : 'PAN missing'}
               </span>
             </span>
             <Link to="/profile" className="text-[13px] font-bold">
@@ -232,7 +239,7 @@ export default function Withdraw() {
 
       <ol className="m-0 grid list-none grid-cols-3 gap-2 p-0 text-center text-xs text-mut">
         <li>1. OTP, money on hold</li>
-        <li>2. Team pays to your bank</li>
+        <li>2. Team pays to your bank or UPI</li>
         <li>3. UTR shows here</li>
       </ol>
 
@@ -275,8 +282,8 @@ export default function Withdraw() {
               <b>{formatMoney(check.amount)}</b>
             </div>
             <div className="flex justify-between">
-              <span className="text-mut">Bank</span>
-              <b>{me?.bank_account}</b>
+              <span className="text-mut">To</span>
+              <b className="min-w-0 text-right break-all">{payTo}</b>
             </div>
             <span className="text-xs text-mut">
               {formatMoney(check.amount)} goes on hold now. If it is rejected, it comes back to your wallet.

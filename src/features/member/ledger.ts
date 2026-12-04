@@ -25,6 +25,8 @@ export const INCOME_LABEL: Record<string, string> = {
   single_leg: 'Single Leg',
   royalty: 'Royalty',
   s3_level: 'Super 3 Level',
+  gullak_direct: 'Gullak · Direct',
+  autopool_income: 'Gullak · Autopool',
 };
 
 const RANK_NAMES = ['Distributor', 'Silver', 'Gold', 'Platinum', 'Emerald', 'Diamond'];
@@ -117,6 +119,26 @@ export function describeRow(row: LedgerRow, now: Date = new Date()): RowView {
         note: cut,
         source: m.month ? `Pool, ${monthName(m.month)}` : 'Pool',
       };
+    case 'gullak_direct':
+      return {
+        title: 'Gullak · Direct',
+        detail: `${who(m)} bought a Gullak · ${when}`,
+        note: cut,
+        source: `${who(m)} bought a Gullak`,
+      };
+    case 'autopool_income':
+      return {
+        title: `Gullak autopool · Spot #${str(m.spot)} full`,
+        detail: when,
+        note: cut,
+        source: `Spot #${str(m.spot)} full`,
+      };
+    case 'gullak_deposit':
+      return { title: 'Put in Gullak', detail: when, note: wallet };
+    case 'gullak_withdraw':
+      return { title: 'Taken out of Gullak', detail: when, note: wallet };
+    case 'gullak_interest':
+      return { title: 'Gullak interest', detail: when, note: cut };
     case 'fund_add':
       return {
         title: 'Funds added',

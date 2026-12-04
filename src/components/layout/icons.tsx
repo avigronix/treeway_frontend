@@ -101,8 +101,12 @@ export const Icon = {
     </>,
   ),
   audit: svg(<path d="M8 4h11v16H5V7zM8 4v3H5M9 11h6M9 15h6" />),
+  gullak: svg(
+    <path d="M5 11a7 6 0 0 1 14 0v3a3 3 0 0 1-3 3H8a3 3 0 0 1-3-3zM9 17v3M15 17v3M10 7h4M12 7V5" />,
+  ),
   cashbook: svg(<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 8h6M9 11h4" />),
   logout: svg(<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />),
+  bell: svg(<path d="M6 16V11a6 6 0 0 1 12 0v5l1.5 2h-15zM10 20a2 2 0 0 0 4 0" />),
   menu: svg(<path d="M4 6h16M4 12h16M4 18h16" />),
   collapse: svg(<path d="M15 6l-6 6 6 6" />),
   expand: svg(<path d="M9 6l6 6-6 6" />),

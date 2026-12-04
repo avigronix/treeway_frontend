@@ -31,6 +31,11 @@ const SUMMARY: { type: string; label: string; to?: string; product?: boolean }[]
   { type: 's3_level', label: 'Super 3 Level Income' },
   { type: REPURCHASE, label: 'Repurchase Income' },
 ];
+// Gullak (Vinay + bhaiya, 4 Dec): two more incomes, shown under the plan's 8 (not numbered with them).
+const GULLAK_INCOME: { type: string; label: string }[] = [
+  { type: 'gullak_direct', label: "Gullak Direct (directs' Gullak)" },
+  { type: 'autopool_income', label: 'Gullak Autopool' },
+];
 
 export default function Income() {
   const [params, setParams] = useSearchParams();
@@ -64,6 +69,11 @@ function AllIncome() {
       value: s.type,
       label: s.label,
       count: s.type === REPURCHASE ? undefined : (all.data?.by_type[s.type]?.count ?? 0),
+    })),
+    ...GULLAK_INCOME.map((s) => ({
+      value: s.type,
+      label: s.label,
+      count: all.data?.by_type[s.type]?.count ?? 0,
     })),
   ];
 
@@ -126,6 +136,24 @@ function AllIncome() {
                 );
               })}
             </ol>
+            <ul
+              aria-label="Gullak income"
+              className="m-0 flex list-none flex-col gap-1.5 border-t border-line2 p-0 pt-2 text-[13.5px]"
+            >
+              {GULLAK_INCOME.map((s) => (
+                <li key={s.type}>
+                  <Link
+                    to="/gullak"
+                    className="flex items-center justify-between gap-2.5 text-ink no-underline"
+                  >
+                    <span className="text-mut">{s.label} ›</span>
+                    <b className="num">
+                      <Money value={sum.data.by_type[s.type]?.net ?? 0} />
+                    </b>
+                  </Link>
+                </li>
+              ))}
+            </ul>
             <div className="flex flex-col gap-1.5 border-t border-line2 pt-2 text-[13.5px]">
               <div className="flex justify-between gap-2.5">
                 <span className="text-mut">Tax (TDS 2%)</span>

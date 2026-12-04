@@ -1,6 +1,6 @@
 import { Link } from 'react-router';
 import { useMe } from '@/auth/session';
-import { IconLink } from '@/components/layout/TopBar';
+import { CashbookBell } from '@/features/cashbook/Bell';
 import { ButtonLink, Card, ErrorBox, Hero, Money, Skeleton } from '@/components/ui';
 import { formatWhen } from '@/lib/dates';
 import { formatCount } from '@/lib/money';
@@ -135,23 +135,7 @@ export default function Home() {
           </span>
         ) : undefined
       }
-      right={
-        <IconLink to="/more" label="Menu">
-          <svg
-            width="22"
-            height="22"
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="1.8"
-            strokeLinecap="round"
-            aria-hidden="true"
-          >
-            <path d="M6 9a6 6 0 0 1 12 0c0 6 2 7 2 7H4s2-1 2-7" />
-            <path d="M10 20a2 2 0 0 0 4 0" />
-          </svg>
-        </IconLink>
-      }
+      right={<CashbookBell to="/cashbook?tab=updates" />}
       desktopTitle={first ? `Hello, ${first}` : ''}
       desktopSubtitle={
         me

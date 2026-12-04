@@ -23,8 +23,10 @@ import { INDIAN_STATES } from '@/lib/states';
 import { useSingleFlight } from '@/lib/useSingleFlight';
 import * as v from '@/lib/validators';
 import { MemberPage } from './MemberPage';
+import { UpiForm } from './UpiForm';
 
-// Profile and bank: my details (email change needs an OTP), bank + PAN (OTP, then withdrawals pause 24 h),
+// Profile and bank: my details (email change needs an OTP), bank + PAN (OTP, then withdrawals pause 24 h), UPI
+// (OTP, no pause; UpiForm.tsx),
 // password (other devices are logged out), log out everywhere.
 
 type Tab = 'details' | 'bank' | 'password';
@@ -195,6 +197,7 @@ function Bank({ me }: { me: Me }) {
   return (
     <form
       noValidate
+      aria-label="Bank details"
       className="flex flex-col gap-3"
       onSubmit={(e) => {
         e.preventDefault();
@@ -382,11 +385,20 @@ export default function Profile() {
             onChange={setTab}
             items={[
               { value: 'details', label: 'My details' },
-              { value: 'bank', label: 'Bank and PAN' },
+              { value: 'bank', label: 'Bank and UPI' },
               { value: 'password', label: 'Password' },
             ]}
           />
-          {tab === 'details' ? <Details me={m} /> : tab === 'bank' ? <Bank me={m} /> : <Password />}
+          {tab === 'details' ? (
+            <Details me={m} />
+          ) : tab === 'bank' ? (
+            <>
+              <Bank me={m} />
+              <UpiForm me={m} />
+            </>
+          ) : (
+            <Password />
+          )}
         </>
       )}
     </MemberPage>

@@ -299,6 +299,7 @@ export function AppShell({
   dark = false,
   crumbs,
   search,
+  actions,
   user,
   children,
 }: {
@@ -310,6 +311,8 @@ export function AppShell({
   /** where you are, e.g. [{label: 'Members', to: '/admin/members'}, {label: 'Suresh'}] */
   crumbs: { label: ReactNode; to?: string }[];
   search?: ReactNode;
+  /** small buttons before the profile menu (the notifications bell) */
+  actions?: ReactNode;
   user: { name: string; role: ReactNode; profileTo?: string; onLogout: () => void };
   children: ReactNode;
 }) {
@@ -348,6 +351,7 @@ export function AppShell({
             </ol>
           </nav>
           {search}
+          {actions}
           <ProfileMenu {...user} />
         </header>
         {children}

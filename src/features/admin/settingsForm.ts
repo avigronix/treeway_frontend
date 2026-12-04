@@ -169,12 +169,10 @@ export const READ_ONLY_GROUPS: GroupDef[] = [
     title: 'Gullak',
     fields: [
       { path: ['enabled'], label: 'Gullak is on', kind: 'bool' },
-      { path: ['opening_charge'], label: 'Opening charge (₹)', kind: 'money' },
       { path: ['deposit_charge_percent'], label: 'Deposit charge (%)', kind: 'percent' },
       { path: ['interest_percent'], label: 'Interest a year (%)', kind: 'percent' },
       { path: ['interest_tds_percent'], label: 'TDS on interest (%)', kind: 'percent' },
     ],
-    readOnly: 'Gullak stays OFF until the CA / lawyer approve it and its member screen is built.',
   },
 ];
 

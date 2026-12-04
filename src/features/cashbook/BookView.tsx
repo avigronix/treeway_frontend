@@ -20,6 +20,7 @@ import { useDebounced } from '@/lib/useDebounced';
 import { errorText } from '@/lib/errorText';
 import { ConfirmSheet } from './parts';
 import { cbMobile, useCbAction, type Notify } from './useCashbook';
+import { entryShareText, waLink, type ShareEntry } from './shareText';
 
 // One book: Cash In / Cash Out / Balance (from the server), entries by date (newest first), and for the owner the
 // + CASH IN / − CASH OUT buttons, edit / delete on tap, and the members. A view-only member sees the same numbers.
@@ -83,11 +84,14 @@ function EntrySheet({
   form,
   notify,
   onClose,
+  onAdded,
 }: {
   bookId: number;
   form: EntryForm;
   notify: Notify;
   onClose: () => void;
+  /** a NEW entry was saved: offer to tell the members on WhatsApp */
+  onAdded?: (e: ShareEntry) => void;
 }) {
   const run = useCbAction(notify);
   const e = form.entry;
@@ -114,7 +118,10 @@ function EntrySheet({
       e ? 'Entry saved.' : type === 'in' ? 'Cash in added.' : 'Cash out added.',
     );
     setBusy(false);
-    if (ok) onClose();
+    if (ok) {
+      if (!e) onAdded?.({ type, amount: Number(a), when, remark: body.remark });
+      onClose();
+    }
   };
 
   if (confirm && e)
@@ -310,11 +317,51 @@ function MembersSheet({
   );
 }
 
+/** After a new entry in a book WITH members (Vinay 4 Dec): they already got an in-app notification; this sends a
+ * WhatsApp too, one button per member number. A book without members never asks. The balance is the server's. */
+function ShareSheet({
+  book,
+  entry,
+  onClose,
+}: {
+  book: CbBookDetail;
+  entry: ShareEntry;
+  onClose: () => void;
+}) {
+  const link = `${window.location.origin}/cashbook?tab=shared&book=${book.id}`;
+  const text = entryShareText(book, entry, link);
+  const btn =
+    'flex min-h-11 items-center justify-center gap-2 rounded-xl bg-[#25D366] px-4 text-[15px] font-bold text-white no-underline hover:bg-[#1ebe5b]';
+  return (
+    <Sheet open title="Tell them on WhatsApp?" onClose={onClose}>
+      <span className="text-[13px] text-mut">
+        The members of this book got a notification in the app. You can also send this on WhatsApp:
+      </span>
+      <pre className="m-0 rounded-xl bg-bg p-3 font-sans text-[13px] whitespace-pre-wrap">{text}</pre>
+      {book.members.map((m) => (
+        <a
+          key={m.mobile}
+          href={waLink(m.mobile, text)}
+          target="_blank"
+          rel="noopener noreferrer"
+          className={btn}
+        >
+          WhatsApp to {m.mobile}
+        </a>
+      ))}
+      <Button variant="ghost" size="md" onClick={onClose}>
+        Not now
+      </Button>
+    </Sheet>
+  );
+}
+
 export function BookView({ book, notify }: { book: CbBookDetail; notify: Notify }) {
   const [search, setSearch] = useState('');
   const q = useDebounced(search.trim(), 400);
   const [form, setForm] = useState<EntryForm | null>(null);
   const [members, setMembers] = useState(false);
+  const [share, setShare] = useState<ShareEntry | null>(null);
   const owner = book.is_owner;
 
   const list = useInfiniteQuery({
@@ -439,7 +486,19 @@ export function BookView({ book, notify }: { book: CbBookDetail; notify: Notify 
           ))}
         </div>
       )}
-      {form && <EntrySheet bookId={book.id} form={form} notify={notify} onClose={() => setForm(null)} />}
+      {form && (
+        <EntrySheet
+          bookId={book.id}
+          form={form}
+          notify={notify}
+          onClose={() => setForm(null)}
+          // Only when the book has members right now: an entry made before any member never pops up later.
+          onAdded={(e) => book.members.length > 0 && setShare(e)}
+        />
+      )}
+      {share && owner && book.members.length > 0 && (
+        <ShareSheet book={book} entry={share} onClose={() => setShare(null)} />
+      )}
       {members && owner && <MembersSheet book={book} notify={notify} onClose={() => setMembers(false)} />}
     </>
   );

@@ -283,7 +283,7 @@ export function searchTarget(raw: string): string | null {
 
 type PnlData = {
   joins: number;
-  money_in: { turnover: number };
+  money_in: { turnover: number; gullak: number };
   company_income: Record<
     | 'service_charge'
     | 'company_spots_super3'
@@ -294,14 +294,23 @@ type PnlData = {
     | 'single_leg_leftover'
     | 'royalty_leftover'
     | 's3_level_leftover'
-    | 'gullak_charges',
+    | 'gullak_charges'
+    | 'autopool_company_spots',
     number
   >;
   costs: Record<
-    'level_income_pool' | 'super3_share' | 'royalty_pools' | 'product_cost' | 'gullak_interest',
+    | 'level_income_pool'
+    | 'super3_share'
+    | 'royalty_pools'
+    | 'product_cost'
+    | 'gullak_interest'
+    | 'gullak_sponsor_and_autopool',
     number
   >;
-  kept_out: Record<'tds' | 'self_help' | 's3_hold' | 's3_level_pool' | 'gullak_held', number>;
+  kept_out: Record<
+    'tds' | 'self_help' | 's3_hold' | 's3_level_pool' | 'gullak_held' | 'autopool_held' | 'gullak_hold',
+    number
+  >;
 };
 
 /** Labels for the server's P&L numbers (no sums here: the server's `profit` is the profit). Lines at ₹0 are left
@@ -309,7 +318,8 @@ type PnlData = {
 export function pnlLines(d: PnlData) {
   const ci = d.company_income;
   const k = d.kept_out;
-  const shown = (rows: [string, number][]) => rows.filter(([, v], i) => i === 0 || v !== 0);
+  // A line the server did not send (an older server) is left out too: never "₹–" in the P&L.
+  const shown = (rows: [string, number][]) => rows.filter(([, v], i) => i === 0 || (v !== 0 && v != null));
   return {
     moneyIn: shown([
       [`Joinings (${formatCount(d.joins)})`, d.money_in.turnover],
@@ -323,6 +333,8 @@ export function pnlLines(d: PnlData) {
       ['Royalty left over', ci.royalty_leftover],
       ['S3 Level left over', ci.s3_level_leftover],
       ['Gullak charges', ci.gullak_charges],
+      ['Gullaks bought (₹100 each)', d.money_in.gullak],
+      ['Autopool company spots', ci.autopool_company_spots],
     ]),
     moneyOut: shown([
       ['Level income', d.costs.level_income_pool],
@@ -330,6 +342,7 @@ export function pnlLines(d: PnlData) {
       ['Royalty pools', d.costs.royalty_pools],
       ['Product cost (5% of MRP)', d.costs.product_cost],
       ['Gullak interest', d.costs.gullak_interest],
+      ['Gullak: ₹50 sponsor + ₹50 autopool', d.costs.gullak_sponsor_and_autopool],
     ]),
     keptAside: shown([
       ['TDS (government money)', k.tds],
@@ -337,6 +350,8 @@ export function pnlLines(d: PnlData) {
       ["On hold (1st direct's ₹300)", k.s3_hold],
       ['S3 Level pool (to be shared)', k.s3_level_pool],
       ['Gullak deposits', k.gullak_held],
+      ['Autopool (waiting in the line)', k.autopool_held],
+      ["Gullak sponsors' ₹50 on hold", k.gullak_hold],
     ]),
   };
 }

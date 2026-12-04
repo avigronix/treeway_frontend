@@ -31,7 +31,7 @@ export default function Privacy() {
           <h2>How we use it</h2>
           <Bullets>
             <li>To run your account, wallets, team and income as per the plan.</li>
-            <li>To check payments, pay withdrawals to your own bank and keep tax records.</li>
+            <li>To check payments, pay withdrawals to your own bank or UPI and keep tax records.</li>
             <li>To let a doctor answer your health question.</li>
             <li>To send you OTPs and important account messages by email.</li>
             <li>To stop fraud and keep accounts safe.</li>
@@ -59,7 +59,7 @@ export default function Privacy() {
           <h2>How we protect it</h2>
           <Bullets>
             <li>Passwords are stored in a scrambled (hashed) form; we never see them.</li>
-            <li>An email OTP is needed for withdrawals, transfers and bank changes.</li>
+            <li>An email OTP is needed for withdrawals, transfers and bank or UPI changes.</li>
             <li>Uploaded files are private and open only after login, for the right people.</li>
             <li>The website uses a secure (HTTPS) connection.</li>
           </Bullets>
@@ -67,7 +67,7 @@ export default function Privacy() {
         <section>
           <h2>Your choices</h2>
           <Bullets>
-            <li>You can see and update your profile and bank details in the app (with an OTP).</li>
+            <li>You can see and update your profile, bank and UPI details in the app (with an OTP).</li>
             <li>To correct something you cannot change, or to close your account, contact us.</li>
             <li>Money records are kept as the law requires, even after an account is closed.</li>
           </Bullets>

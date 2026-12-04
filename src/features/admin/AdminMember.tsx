@@ -27,6 +27,7 @@ import { AdminTitle, Kpi, Kpis, Panel, Table, td } from './AdminParts';
 import { EditContactButton, ResetPasswordButton, SetPasswordButton } from './AdminMemberEdit';
 import { ComplaintsTab, IncomeTab, ReverseButton } from './AdminMemberTabs';
 import { Super3Tab } from './AdminMemberSuper3';
+import { Receipt } from './Receipt';
 import { canReverse, COMPANY_ID, typeText } from './adminText';
 
 // H2 "Member details": overview, wallet history (with hidden admin debits), team, block / unblock.
@@ -268,7 +269,7 @@ function Overview({ d }: { d: AdminMemberDetail }) {
             <KeyValue k="Activated">{m.activated_at ? formatFullDate(m.activated_at) : 'Not yet'}</KeyValue>
           </div>
         </Panel>
-        <Panel title="Bank and PAN">
+        <Panel title="Bank, UPI and PAN">
           <div className="flex flex-col gap-1.5">
             <KeyValue k="Account">
               {m.bank_account ? `${m.bank_holder ?? ''} · ${m.bank_account}` : '–'}
@@ -278,6 +279,16 @@ function Overview({ d }: { d: AdminMemberDetail }) {
             </KeyValue>
             <KeyValue k="PAN">{m.pan ?? '–'}</KeyValue>
             {m.bank_updated_at && <KeyValue k="Bank changed">{formatWhen(m.bank_updated_at)}</KeyValue>}
+            <KeyValue k="UPI ID">{m.upi_id ?? '–'}</KeyValue>
+            {m.upi_updated_at && <KeyValue k="UPI changed">{formatWhen(m.upi_updated_at)}</KeyValue>}
+            {m.upi_qr ? (
+              <details>
+                <summary className="cursor-pointer text-sm font-semibold text-g">UPI QR: tap to see</summary>
+                <div className="mt-2 max-w-60">
+                  <Receipt path={m.upi_qr} label="UPI QR" />
+                </div>
+              </details>
+            ) : null}
           </div>
         </Panel>
       </div>

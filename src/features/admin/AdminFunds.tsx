@@ -31,11 +31,12 @@ import { Receipt } from './Receipt';
 // action, and a lost answer refreshes instead of sending again.
 
 type Status = 'pending' | 'approved' | 'rejected';
-type Purpose = 'all' | 'activation' | 'fund' | 'pins';
+type Purpose = 'all' | 'activation' | 'fund' | 'pins' | 'gullak';
 const FOR: Record<AdminPaymentRequest['purpose'], string> = {
   activation: 'Activation',
   fund: 'Add funds',
   pins: 'Buy PINs',
+  gullak: 'Gullak ₹100',
 };
 const REASONS = ['UTR not in bank', 'Wrong amount', 'Receipt not clear'];
 const statusChip = (s: Status) =>
@@ -137,7 +138,9 @@ export function PaymentDetail({ r, onDone }: { r: AdminPaymentRequest; onDone: (
                 ? `On approve, the ID turns on: level income is shared${config ? `, ₹${config.product_wallet_on_activation} goes to the Product Wallet` : ''}, a Single Leg spot is given and Super 3 counts update.`
                 : r.purpose === 'pins'
                   ? 'On approve, the PINs are created and sent to the member.'
-                  : 'On approve, the money goes to the Fund Wallet.'}
+                  : r.purpose === 'gullak'
+                    ? "On approve, the member's Gullak opens: ₹50 goes to the direct sponsor (held if the sponsor is not active) and ₹50 into the autopool line. One Gullak per member."
+                    : 'On approve, the money goes to the Fund Wallet.'}
             </Note>
             <div className="flex flex-col gap-2">
               <TextAreaField
@@ -250,6 +253,7 @@ export default function AdminFunds() {
             },
             { value: 'fund', label: 'Add funds' },
             { value: 'pins', label: 'PINs' },
+            { value: 'gullak', label: 'Gullak' },
           ]}
         />
       </FilterBar>
