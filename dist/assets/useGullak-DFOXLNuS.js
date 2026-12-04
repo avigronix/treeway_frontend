@@ -1,1 +1,0 @@
-import{o as e,s as t}from"./money-BpNUNDWT.js";import{W as n,s as r}from"./index-BRE93Afi.js";var i={get:t=>e(`/gullak`,{signal:t}),deposit:t=>e(`/gullak/deposits`,{json:{amount:t}}),withdraw:e=>t(`/gullak/deposits/${e}/withdraw`,{method:`POST`})},a=(e=!0)=>n({queryKey:r.gullak,queryFn:({signal:e})=>i.get(e),enabled:e});export{i as n,a as t};

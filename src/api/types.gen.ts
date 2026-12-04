@@ -6352,6 +6352,17 @@ export interface components {
             /** @description My latest ₹100 Gullak payment request */
             request: components["schemas"]["GullakRequest"] | null;
             autopool: components["schemas"]["GullakAutopool"];
+            /** Where the ₹100 goes (sponsor / autopool / company, rupees) and the Gullak income cut (%) */
+            split: {
+                sponsor: number;
+                autopool: number;
+                company: number;
+                cut_percent: {
+                    tds: number;
+                    service: number;
+                    single_leg: number;
+                };
+            };
             /** Opening Charge */
             opening_charge: number;
             /** Deposit Charge Percent */

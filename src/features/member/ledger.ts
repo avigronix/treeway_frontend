@@ -133,6 +133,8 @@ export function describeRow(row: LedgerRow, now: Date = new Date()): RowView {
         note: cut,
         source: `Spot #${str(m.spot)} full`,
       };
+    case 'gullak_buy':
+      return { title: 'Bought Gullak', detail: when, note: wallet };
     case 'gullak_deposit':
       return { title: 'Put in Gullak', detail: when, note: wallet };
     case 'gullak_withdraw':

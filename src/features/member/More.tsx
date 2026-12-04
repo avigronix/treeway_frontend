@@ -133,6 +133,7 @@ export default function More() {
             icon={Icon.videos}
             right={videos?.all_done ? <Chip tone="ok">Today done</Chip> : undefined}
           />
+          <Item to="/cashbook" label="Cash Book" icon={Icon.cashbook} />
           <Item to="/shop" label="Shop and my orders" icon={Icon.shop} />
           <Item to="/ask-doctor" label="Ask a doctor" icon={Icon.doctor} />
           <Item
@@ -142,7 +143,6 @@ export default function More() {
             right={open > 0 ? <Chip tone="wait">{open} open</Chip> : undefined}
           />
           <Item to="/gullak" label="Gullak (save 12% a year)" icon={Icon.gullak} />
-          <Item to="/cashbook" label="Cash Book" icon={Icon.cashbook} />
           <Item to="/profile" label="Profile and bank" icon={Icon.profile} />
         </ul>
       </Card>

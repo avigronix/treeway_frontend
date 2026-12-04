@@ -10,6 +10,8 @@ export type AutopoolSpot = GullakView['autopool']['spots'][number];
 
 export const gullakApi = {
   get: (signal?: AbortSignal) => api<GullakView>('/gullak', { signal }),
+  /** The ₹100 from my Income or Fund Wallet: the Gullak opens at once (bhaiya, 4 Dec). */
+  buy: (wallet: 'income' | 'fund') => api<unknown>('/gullak/buy', { json: { wallet } }),
   /** Own earnings from the Income Wallet into the Gullak. */
   deposit: (amount: number) => api<Schema<'GullakDeposited'>>('/gullak/deposits', { json: { amount } }),
   /** One deposit back to the Income Wallet (+ interest after its 6-month date). Returns the server's message too. */

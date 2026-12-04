@@ -73,8 +73,17 @@ function Buy({ g }: { g: GullakView }) {
             Save your own earnings from the Income Wallet: <b>no charge</b>,{' '}
             <b>{g.interest_percent}% a year</b> (no interest if taken out before {g.min_months} months).
           </li>
-          <li>A spot in the autopool line. When 2 come under your spot, you get ₹50 and a new spot.</li>
-          <li>₹50 of your ₹100 goes to your sponsor; ₹50 goes into the autopool.</li>
+          <li>
+            A spot in the autopool line. When 2 come under your spot, you get {formatMoney(g.split.autopool)}{' '}
+            and a new spot.
+          </li>
+          <li>
+            Of your {formatMoney(g.price)}: {formatMoney(g.split.sponsor)} to your sponsor,{' '}
+            {formatMoney(g.split.autopool)} into the autopool, {formatMoney(g.split.company)} to the company.
+          </li>
+          <li>
+            <CutText g={g} />
+          </li>
         </ul>
       </Card>
       {!g.enabled ? (
@@ -91,8 +100,9 @@ function Buy({ g }: { g: GullakView }) {
               it again.
             </Note>
           )}
+          <PayFromWallet g={g} />
           <Card className="gap-3">
-            <h2 className="m-0 text-[14.5px] font-bold">Pay {formatMoney(g.price)} to the company</h2>
+            <h2 className="m-0 text-[14.5px] font-bold">Or pay {formatMoney(g.price)} by UPI / bank</h2>
             <CompanyPay />
           </Card>
           <form
@@ -135,6 +145,75 @@ function Buy({ g }: { g: GullakView }) {
         </>
       )}
     </>
+  );
+}
+
+/** "Gullak income has an 11% cut: 2% TDS, 4% service, 5% Single Leg" (the server's numbers). */
+function CutText({ g }: { g: GullakView }) {
+  const c = g.split.cut_percent;
+  return (
+    <>
+      Gullak income is paid after a cut of {c.tds}% TDS, {c.service}% service and {c.single_leg}% Single Leg.
+    </>
+  );
+}
+
+/** bhaiya, 4 Dec: money already in my wallet pays the ₹100; the Gullak opens at once (no UTR, no admin step). */
+function PayFromWallet({ g }: { g: GullakView }) {
+  const qc = useQueryClient();
+  const w = useWalletSummary();
+  const [pick, setPick] = useState<'income' | 'fund' | null>(null);
+  const [error, setError] = useState<unknown>(null);
+  const [pay, paying] = useSingleFlight(async () => {
+    if (!pick) return;
+    setError(null);
+    try {
+      await gullakApi.buy(pick);
+      setPick(null);
+    } catch (e) {
+      setError(e); // a lost answer: the refresh shows whether the Gullak opened; never sent again by itself
+    } finally {
+      await Promise.all([
+        qc.invalidateQueries({ queryKey: qk.gullak }),
+        qc.invalidateQueries({ queryKey: qk.wallet }),
+      ]);
+    }
+  });
+  const wallets = [
+    { key: 'income' as const, label: 'Income Wallet', balance: w.data?.income },
+    { key: 'fund' as const, label: 'Fund Wallet', balance: w.data?.fund },
+  ];
+  return (
+    <Card className="gap-3" role="region" aria-label="Pay from my wallet">
+      <h2 className="m-0 text-[14.5px] font-bold">Pay {formatMoney(g.price)} from my wallet</h2>
+      <span className="text-[13px] text-mut">Your Gullak opens at once.</span>
+      <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2">
+        {wallets.map((x) => (
+          <Button
+            key={x.key}
+            variant="ghost"
+            disabled={x.balance === undefined || x.balance < g.price}
+            onClick={() => {
+              setError(null);
+              setPick(x.key);
+            }}
+          >
+            {x.label} · {x.balance === undefined ? '…' : formatMoney(x.balance)}
+          </Button>
+        ))}
+      </div>
+      {error && !pick ? <ErrorBox error={error} /> : null}
+      <Sheet open={!!pick} title="Buy Gullak?" onClose={() => setPick(null)} locked={paying}>
+        <span className="text-[13.5px]">
+          {formatMoney(g.price)} will be taken from your {pick === 'fund' ? 'Fund' : 'Income'} Wallet and your
+          Gullak opens now.
+        </span>
+        {error ? <ErrorBox error={error} /> : null}
+        <Button busy={paying} onClick={pay}>
+          Pay {formatMoney(g.price)} and open Gullak
+        </Button>
+      </Sheet>
+    </Card>
   );
 }
 
@@ -328,8 +407,9 @@ function Autopool({ g }: { g: GullakView }) {
       <h2 className="m-0 text-[14.5px] font-bold">My autopool</h2>
       <Card className="gap-2">
         <span className="text-[13px] text-mut">
-          One line for everyone. When 2 come under a spot, its owner gets ₹50 (₹45 after the 10% cut) and a
-          new spot at the start of the next row. Line so far: {formatCount(a.line_spots)} spots.
+          One line for everyone. When 2 come under a spot, its owner gets {formatMoney(g.split.autopool)} and
+          a new spot at the start of the next row. <CutText g={g} /> Line so far: {formatCount(a.line_spots)}{' '}
+          spots.
         </span>
         <div className="flex flex-col gap-1.5 text-sm">
           <KeyValue k="My spots">
@@ -346,7 +426,7 @@ function Autopool({ g }: { g: GullakView }) {
           <Note tone="warn">
             {formatMoney(a.held_for_me)} from{' '}
             {a.held_count === 1 ? "1 direct's Gullak" : `${a.held_count} directs' Gullaks`} is waiting. It
-            comes to your Income Wallet (after the 10% cut) when your ID is active.
+            comes to your Income Wallet (after the cut) when your ID is active.
           </Note>
         )}
       </Card>
