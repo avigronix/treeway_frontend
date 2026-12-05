@@ -41,7 +41,11 @@ export default function Income() {
   const [params, setParams] = useSearchParams();
   const tab: IncomeTab = params.get('tab') === 'levels' ? 'levels' : 'all';
   return (
-    <MemberPage title="My income" subtitle="Every amount is after the 10% cut" className="gap-[11px]">
+    <MemberPage
+      title="My income"
+      subtitle="Every amount is after the cut (10%; Gullak 11%)"
+      className="gap-[11px]"
+    >
       <Tabs
         label="Income"
         value={tab}

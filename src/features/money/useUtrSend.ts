@@ -56,7 +56,7 @@ export function useUtrSend(requests: ReturnType<typeof useMyRequests>) {
 
   return {
     utr,
-    setUtr: (x: string) => (setUtr(x), setUtrErr(null), setDone(null)),
+    setUtr: (x: string) => (setUtr(v.typeUpiUtr(x)), setUtrErr(null), setDone(null)),
     utrErr,
     file,
     setFile: (f: File | null, problem: string | null) => (setFile(f), setFileErr(problem), setDone(null)),

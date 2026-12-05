@@ -19,7 +19,7 @@ import {
   TextField,
 } from '@/components/ui';
 import { useSingleFlight } from '@/lib/useSingleFlight';
-import { UPI_UTR_HELP, cleanUpiUtr } from '@/lib/validators';
+import { UPI_UTR_HELP, cleanUpiUtr, typeUpiUtr } from '@/lib/validators';
 import { useMe } from '@/auth/session';
 import { useConfig } from '@/features/auth/usePublic';
 import { MemberPage } from '@/features/member/MemberPage';
@@ -284,7 +284,7 @@ export default function Checkout() {
             inputMode="numeric"
             autoComplete="off"
             value={f.utr}
-            onChange={(e) => set('utr')(e.target.value)}
+            onChange={(e) => set('utr')(typeUpiUtr(e.target.value))}
             error={errs.utr}
           />
           <FilePicker

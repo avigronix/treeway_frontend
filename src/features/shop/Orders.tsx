@@ -18,7 +18,7 @@ import {
 } from '@/components/ui';
 import { formatDay } from '@/lib/dates';
 import { useSingleFlight } from '@/lib/useSingleFlight';
-import { UPI_UTR_ERROR, UPI_UTR_RE, cleanUpiUtr } from '@/lib/validators';
+import { UPI_UTR_ERROR, UPI_UTR_RE, cleanUpiUtr, typeUpiUtr } from '@/lib/validators';
 import { cx } from '@/lib/cx';
 import { MemberPage } from '@/features/member/MemberPage';
 import { ORDER_LABEL, orderSteps } from './shopText';
@@ -114,7 +114,7 @@ function ResendUtr({ o }: { o: Order }) {
         inputMode="numeric"
         autoComplete="off"
         value={utr}
-        onChange={(e) => setUtr(e.target.value)}
+        onChange={(e) => setUtr(typeUpiUtr(e.target.value))}
         error={utrErr}
       />
       <FilePicker

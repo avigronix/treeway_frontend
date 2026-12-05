@@ -174,7 +174,7 @@ function PayTab() {
         inputMode="numeric"
         autoComplete="off"
         value={utr}
-        onChange={(e) => setUtr(e.target.value)}
+        onChange={(e) => setUtr(v.typeUpiUtr(e.target.value))}
         error={utrErr}
       />
       <FilePicker

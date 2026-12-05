@@ -342,7 +342,7 @@ export function pnlLines(d: PnlData) {
       ['Royalty pools', d.costs.royalty_pools],
       ['Product cost (5% of MRP)', d.costs.product_cost],
       ['Gullak interest', d.costs.gullak_interest],
-      ['Gullak: ₹50 sponsor + ₹50 autopool', d.costs.gullak_sponsor_and_autopool],
+      ['Gullak: ₹40 sponsor + ₹50 autopool', d.costs.gullak_sponsor_and_autopool],
     ]),
     keptAside: shown([
       ['TDS (government money)', k.tds],

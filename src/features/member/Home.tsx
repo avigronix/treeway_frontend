@@ -244,7 +244,7 @@ export default function Home() {
             tone="green"
             label="Income this month"
             value={dash && <Money value={dash.income_this_month} />}
-            small="After the 10% cut"
+            small="After the cut"
           />
           <Kpi
             tone="gold"

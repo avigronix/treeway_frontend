@@ -6195,12 +6195,12 @@ export interface components {
             full_spots: number;
             /**
              * Autopool Earned
-             * @description Net (after the 10% cut) from full spots
+             * @description Net (after the 11% Gullak cut) from full spots
              */
             autopool_earned: number;
             /**
              * Direct Earned
-             * @description Net from my directs' Gullaks (₹45 each)
+             * @description Net from my directs' Gullaks (₹35.60 each)
              */
             direct_earned: number;
             /**
@@ -6210,7 +6210,7 @@ export interface components {
             held_count: number;
             /**
              * Held For Me
-             * @description Gross held for me (paid with the 10% cut when I am activated)
+             * @description Gross held for me (paid with the 11% Gullak cut when I am activated)
              */
             held_for_me: number;
             /**
@@ -8201,7 +8201,7 @@ export interface components {
             gullak_interest: number;
             /**
              * Gullak Sponsor And Autopool
-             * @description ₹50 sponsor + ₹50 autopool per Gullak
+             * @description ₹40 sponsor + ₹50 autopool per Gullak (₹10 stays)
              */
             gullak_sponsor_and_autopool: number;
         };

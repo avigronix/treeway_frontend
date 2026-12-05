@@ -229,7 +229,7 @@ export default function Withdraw() {
         )}
         {check.ok && <span className="text-sm">You will get {formatMoney(check.amount)}</span>}
         <span className="text-xs text-mut">
-          The 10% cut (tax, service and Single Leg) was already taken when you earned it.
+          The cut (tax, service and Single Leg) was already taken when you earned it.
         </span>
         {error ? <ErrorBox error={error} /> : null}
         <Button busy={asking} disabled={blocked} onClick={askOtp}>

@@ -14,6 +14,12 @@ export const UPI_UTR_ERROR =
 export const UPI_UTR_HELP = "In your UPI app's payment details: “UTR” or “UPI Ref No” (12 digits)";
 /** Spaces removed (some apps show 4123 4567 8901), as the server does. */
 export const cleanUpiUtr = (v: string) => v.replace(/\s+/g, '');
+/**
+ * While the member types a UPI UTR (Vinay 5 Dec: "12 se jyada type ho ja raha hai"): digits only, at most 12;
+ * spaces and dashes go. Text with a letter (a PhonePe "T…" Transaction ID) is left as typed, so the form says
+ * why it is wrong instead of silently keeping 12 of its digits.
+ */
+export const typeUpiUtr = (v: string) => (/[^\d\s-]/.test(v) ? v : v.replace(/\D/g, '').slice(0, 12));
 export const CODE_RE = /^TW\d{7}$/;
 export const ACCOUNT_RE = /^\d{9,18}$/;
 export const OTP_RE = /^\d{6}$/;
