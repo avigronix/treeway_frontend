@@ -312,9 +312,9 @@ export default function AdminDash() {
           />
           <Kpi
             to="/admin/super3"
-            label="IDs in Super 3"
-            value={formatCount(d.joins.ids_in_super3)}
-            small={`incl. ${formatCount(d.joins.company_spots)} company IDs`}
+            label="Member IDs in Super 3"
+            value={formatCount(d.joins.ids_in_super3 - d.joins.company_spots)}
+            small={`+ ${formatCount(d.joins.company_spots)} company spots (top of each board)`}
           />
         </Kpis>
       )}

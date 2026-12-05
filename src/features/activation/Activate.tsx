@@ -30,6 +30,7 @@ import * as v from '@/lib/validators';
 import { useCompany, useConfig } from '@/features/auth/usePublic';
 import { PayDetails } from '@/features/money/PayDetails';
 import { MemberPage } from '@/features/member/MemberPage';
+import { GetHelp } from './GetHelp';
 import { latestRequest, useActivationRequests } from './useActivation';
 
 // "My ID Activation" (Vinay 20 Oct): inside the member app, never opened by itself after sign-up. On top the
@@ -262,7 +263,6 @@ export default function Activate() {
   const [method, setMethod] = useState<Method>('pay');
 
   if (me.data && me.data.status !== 'inactive') return <Navigate to="/" replace />;
-  const help = company.data?.whatsapp_group || (company.data?.phone ? `tel:${company.data.phone}` : '');
   const amount = config.data?.activation_amount;
 
   return (
@@ -290,16 +290,7 @@ export default function Activate() {
               >
                 Check status again
               </Button>
-              {help ? (
-                <a
-                  href={help}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex h-11 items-center justify-center rounded-xl border-[1.5px] border-g bg-white text-sm font-bold text-g no-underline"
-                >
-                  Get help
-                </a>
-              ) : null}
+              <GetHelp company={company.data} code={me.data.user_code} utr={last.utr} />
             </div>
           ) : (
             <>
