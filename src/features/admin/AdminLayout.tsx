@@ -134,7 +134,7 @@ function Menu({ onPick }: { onPick?: () => void }) {
   );
   return (
     <nav aria-label="Admin menu" className="flex flex-col gap-0.5">
-      <div className="mb-2.5 flex justify-center rounded-xl bg-white p-1.5">
+      <div className="mb-2.5 flex justify-center rounded-xl p-1.5 bg-linear-160 from-[#FFF9E8] via-[#F7E7BE] to-[#E9CF8E] shadow-[0_8px_18px_-8px_rgba(0,0,0,.55)] ring-2 ring-[#D9B44A]">
         <img
           src="/icons/logo.png"
           alt="Treeway"

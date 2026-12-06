@@ -116,9 +116,11 @@ function Sidebar({
         to={groups[0]?.items[0]?.to ?? '/'}
         aria-label="Treeway home"
         className={cx(
-          // A white plate only on the dark sidebar (the logo's dark green tagline needs it); none on white.
-          'mx-3 mt-3 mb-2 flex h-14 flex-none items-center justify-center rounded-xl',
-          dark && 'bg-white',
+          // On the dark sidebar the green + gold logo needs a light plate; an ivory-to-gold badge with a thin gold
+          // ring looks part of the brand, not a white box (bhaiya, 6 Dec). None on the white sidebar.
+          'mx-3 mt-3 mb-2 flex h-16 flex-none items-center justify-center rounded-2xl',
+          dark &&
+            'bg-linear-160 from-[#FFF9E8] via-[#F7E7BE] to-[#E9CF8E] shadow-[0_8px_18px_-8px_rgba(0,0,0,.55)] ring-2 ring-[#D9B44A]',
         )}
       >
         <img
@@ -126,7 +128,7 @@ function Sidebar({
           alt=""
           width={collapsed ? 36 : 112}
           height={collapsed ? 36 : 52}
-          className={collapsed ? 'size-9 rounded-lg' : 'h-[52px] w-[112px] object-contain'}
+          className={collapsed ? 'size-9 rounded-lg' : 'h-[58px] w-[124px] object-contain'}
         />
       </Link>
       <nav aria-label={label} className="flex min-h-0 flex-1 flex-col gap-0.5 overflow-y-auto px-3 pb-3">
