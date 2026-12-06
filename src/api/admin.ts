@@ -72,6 +72,9 @@ export const adminApi = {
     }),
   setMemberStatus: (code: string, action: 'block' | 'unblock', remark: string) =>
     api<unknown>(`/admin/members/${encodeURIComponent(code)}/status`, { json: { action, remark } }),
+  /** bhaiya 6 Dec: corrects the member's name (audited, the member is told by mail, stays logged in). */
+  changeMemberName: (code: string, full_name: string, remark: string) =>
+    api<unknown>(`/admin/members/${encodeURIComponent(code)}/name`, { json: { full_name, remark } }),
   /** Ends the member's sessions; the old email gets a notice. 409 if the number has another ID. */
   changeMemberMobile: (code: string, mobile: string, remark: string) =>
     api<unknown>(`/admin/members/${encodeURIComponent(code)}/mobile`, { json: { mobile, remark } }),

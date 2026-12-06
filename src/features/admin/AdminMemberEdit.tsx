@@ -21,6 +21,81 @@ import { useAdminRefresh } from './adminData';
 
 const remarkError = (r: string) => (r.trim().length < 3 ? 'Write the reason (at least 3 letters).' : null);
 
+/** bhaiya 6 Dec: "Edit name" (the member can still change it in Profile). Saved with the admin's name + reason. */
+export function EditNameButton({ d }: { d: AdminMemberDetail }) {
+  const refresh = useAdminRefresh();
+  const m = d.member;
+  const [open, setOpen] = useState(false);
+  const [name, setName] = useState(m.full_name);
+  const [remark, setRemark] = useState('');
+  const [errs, setErrs] = useState<{ name?: string; remark?: string | null }>({});
+  const [error, setError] = useState<unknown>(null);
+  const [done, setDone] = useState<string | null>(null);
+
+  const [save, saving] = useSingleFlight(async () => {
+    setError(null);
+    const p = v.fullName.safeParse(name);
+    const clean = name.split(/\s+/).filter(Boolean).join(' ');
+    const e = {
+      name: !p.success
+        ? (p.error.issues[0]?.message ?? 'Enter the full name.')
+        : clean === m.full_name
+          ? 'This is already the name.'
+          : undefined,
+      remark: remarkError(remark),
+    };
+    setErrs(e);
+    if (e.name || e.remark) return;
+    try {
+      await adminApi.changeMemberName(m.user_code, clean, remark.trim());
+      setDone(`Name changed to ${clean}. The member was told by email.`);
+      setOpen(false);
+      setRemark('');
+    } catch (err) {
+      setError(err);
+    } finally {
+      await refresh();
+    }
+  });
+
+  return (
+    <>
+      <Button
+        size="sm"
+        variant="ghost"
+        onClick={() => (setName(m.full_name), setErrs({}), setError(null), setDone(null), setOpen(true))}
+      >
+        Edit name
+      </Button>
+      {done && (
+        <Note role="status" tone="info" className="basis-full">
+          {done}
+        </Note>
+      )}
+      <Sheet open={open} onClose={() => setOpen(false)} title={`Edit name · ${m.user_code}`} locked={saving}>
+        <span className="text-[13px] text-mut">Now: {m.full_name}</span>
+        <TextField
+          label="Full name"
+          autoComplete="off"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          error={errs.name}
+        />
+        <TextAreaField
+          label="Reason (saved with your name)"
+          value={remark}
+          onChange={(e) => setRemark(e.target.value)}
+          error={errs.remark}
+        />
+        {error ? <ErrorBox error={error} /> : null}
+        <Button busy={saving} onClick={save}>
+          Save name
+        </Button>
+      </Sheet>
+    </>
+  );
+}
+
 export function EditContactButton({ d }: { d: AdminMemberDetail }) {
   const refresh = useAdminRefresh();
   const m = d.member;

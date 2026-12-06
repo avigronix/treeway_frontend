@@ -24,7 +24,7 @@ import { cx } from '@/lib/cx';
 import { useAdminRefresh, useMember } from './adminData';
 import { MemberStatusChip } from './AdminMembers';
 import { AdminTitle, Kpi, Kpis, Panel, Table, td } from './AdminParts';
-import { EditContactButton, ResetPasswordButton, SetPasswordButton } from './AdminMemberEdit';
+import { EditContactButton, EditNameButton, ResetPasswordButton, SetPasswordButton } from './AdminMemberEdit';
 import { ComplaintsTab, IncomeTab, ReverseButton } from './AdminMemberTabs';
 import { Super3Tab } from './AdminMemberSuper3';
 import { Receipt } from './Receipt';
@@ -478,6 +478,7 @@ export default function AdminMember() {
                 <>
                   <DeductButton d={d.data} />
                   <>
+                    <EditNameButton d={d.data} />
                     <EditContactButton d={d.data} />
                     <ResetPasswordButton d={d.data} />
                     <SetPasswordButton d={d.data} />

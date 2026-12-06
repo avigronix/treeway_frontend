@@ -162,11 +162,6 @@ export default function Super3Tree() {
             <SkeletonList rows={3} />
           ) : (
             <Card className="gap-3">
-              {t.above && (
-                <span className="self-center text-xs text-mut">
-                  Above you #{formatCount(t.above.position)} · {t.above.name}
-                </span>
-              )}
               <div className="mx-auto w-1/2 min-w-[140px]">
                 <Box s={t.root} you={t.root.position === own?.position} onOpen={setOpen} />
               </div>
