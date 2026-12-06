@@ -47,11 +47,16 @@ function Details({ me }: { me: Me }) {
   const [saved, setSaved] = useState(false);
 
   const emailChanged = email.trim().toLowerCase() !== me.email.toLowerCase();
+  // bhaiya, 6 Dec: a member's name is changed only by the admin; the server refuses it too.
+  const nameLocked = me.role === 'USER';
 
   const [save, saving] = useSingleFlight(async () => {
     setError(null);
     setSaved(false);
-    const e = { name: firstError(v.fullName.safeParse(name)), email: firstError(v.email.safeParse(email)) };
+    const e = {
+      name: nameLocked ? undefined : firstError(v.fullName.safeParse(name)),
+      email: firstError(v.email.safeParse(email)),
+    };
     setErrs(e);
     if (e.name || e.email) return;
     try {
@@ -62,7 +67,7 @@ function Details({ me }: { me: Me }) {
         return;
       }
       const body: Record<string, string> = {};
-      if (name.trim() !== me.full_name) body.full_name = name.trim();
+      if (!nameLocked && name.trim() !== me.full_name) body.full_name = name.trim();
       if (state !== (me.state ?? '')) body.state = state;
       if (district.trim() !== (me.district ?? '')) body.district = district.trim();
       if (emailChanged) {
@@ -92,9 +97,11 @@ function Details({ me }: { me: Me }) {
       <TextField
         label="Full name"
         autoComplete="name"
-        value={name}
+        value={nameLocked ? me.full_name : name}
+        disabled={nameLocked}
         onChange={(e) => setName(e.target.value)}
         error={errs.name}
+        help={nameLocked ? 'Your name can be changed only by Treeway support.' : undefined}
       />
       <TextField
         label="Mobile number"
