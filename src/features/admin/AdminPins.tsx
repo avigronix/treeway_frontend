@@ -1,5 +1,8 @@
 import { useState } from 'react';
+import { useQuery } from '@tanstack/react-query';
 import { adminApi } from '@/api/admin';
+import { ApiError } from '@/api/client';
+import { pinsApi } from '@/api/pins';
 import {
   Button,
   Chip,
@@ -18,12 +21,31 @@ import { formatCount } from '@/lib/money';
 import { usePageClamp } from '@/lib/usePageClamp';
 import { useDebounced } from '@/lib/useDebounced';
 import { useSingleFlight } from '@/lib/useSingleFlight';
+import { CODE_RE } from '@/lib/validators';
 import { useAdminPins, useAdminRefresh } from './adminData';
 import { AdminTitle, CsvButton, Kpi, Kpis, Pager, Panel, Table, td } from './AdminParts';
 import { checkIssue } from './adminText';
 
 // K2 "PINs": every PIN with who bought it, who has it now, where it was used; cash PINs with a reason.
 type Status = 'all' | 'ready' | 'used' | 'sent';
+
+/** The member's name under the ID box, so a PIN never goes to a mistyped ID (bhaiya, 7 Dec). */
+function useMemberName(code: string) {
+  const typed = code.trim().toUpperCase();
+  const c = useDebounced(typed, 350);
+  const q = useQuery({
+    queryKey: ['admin', 'pins', 'member', c],
+    queryFn: ({ signal }) => pinsApi.lookup(c, signal),
+    enabled: CODE_RE.test(c),
+    retry: false,
+    staleTime: 30_000,
+  });
+  // Only an answer for exactly what is in the box now (never a name left over from the ID typed before).
+  const m = c === typed && q.data?.user_code === typed ? q.data : undefined;
+  const notFound = c === typed && q.error instanceof ApiError && q.error.status === 404;
+  const failed = c === typed && q.isError && !notFound;
+  return { m, notFound, failed };
+}
 
 function IssueButton() {
   const refresh = useAdminRefresh();
@@ -35,11 +57,24 @@ function IssueButton() {
   const [confirm, setConfirm] = useState(false);
   const [error, setError] = useState<unknown>(null);
   const [done, setDone] = useState<{ msg: string; codes: string[] } | null>(null);
+  const [tried, setTried] = useState(false);
+  const who = useMemberName(code);
+  // Next goes on only when the name of exactly this ID is on the screen (worked out live, never kept).
+  const codeErr =
+    errs.code ??
+    (tried && !who.m
+      ? who.notFound
+        ? 'No member with this ID.'
+        : who.failed
+          ? undefined
+          : 'Wait for the member name to show.'
+      : undefined);
 
   const next = () => {
     const e = checkIssue(code, qty, remark);
     setErrs(e);
-    if (!e.code && !e.qty && !e.remark) setConfirm(true);
+    setTried(true);
+    if (!e.code && !e.qty && !e.remark && who.m) setConfirm(true);
   };
 
   const [go, busy] = useSingleFlight(async () => {
@@ -50,15 +85,17 @@ function IssueButton() {
         qty: Number(qty),
         remark: remark.trim(),
       });
+      const name = who.m ? `${who.m.full_name} (${who.m.user_code})` : code.trim().toUpperCase();
       const codes = env.status === 202 ? [] : ((env.data as { codes?: string[] }).codes ?? []);
       setDone({
         msg:
           env.status === 202
             ? 'Sent for a second admin to approve (2-admin approval is on).'
-            : `${codes.length} PIN(s) given to ${code.trim().toUpperCase()}.`,
+            : `${codes.length} PIN(s) given to ${name}.`,
         codes,
       });
       setConfirm(false);
+      setTried(false);
       setCode('');
       setQty('1');
       setRemark('');
@@ -105,9 +142,18 @@ function IssueButton() {
               label="Member ID"
               value={code}
               autoCapitalize="characters"
-              onChange={(e) => setCode(e.target.value)}
-              error={errs.code}
+              onChange={(e) => (setCode(e.target.value), setErrs((x) => ({ ...x, code: undefined })))}
+              error={codeErr}
             />
+            {who.m ? (
+              <span className={`text-sm ${who.m.status === 'blocked' ? 'font-semibold text-b' : ''}`}>
+                <b>{who.m.full_name}</b> · {who.m.status === 'blocked' ? 'this ID is blocked' : who.m.status}
+              </span>
+            ) : who.notFound && !codeErr ? (
+              <span className="text-sm font-semibold text-b">No member with this ID.</span>
+            ) : who.failed ? (
+              <span className="text-sm font-semibold text-b">Could not check the ID. Check the internet.</span>
+            ) : null}
             <TextField
               label="How many PINs"
               inputMode="numeric"
@@ -127,7 +173,7 @@ function IssueButton() {
         ) : (
           <>
             <Note tone="warn">
-              Give <b>{qty} PIN(s)</b> to <b>{code.trim().toUpperCase()}</b>? Reason: "{remark.trim()}". It is
+              Give <b>{qty} PIN(s)</b> to <b>{who.m?.full_name}</b> ({code.trim().toUpperCase()})? Reason: "{remark.trim()}". It is
               saved with your name and the time.
             </Note>
             <div className="grid grid-cols-2 gap-2.5">

@@ -100,14 +100,10 @@ export function PaymentDetail({ r, onDone }: { r: AdminPaymentRequest; onDone: (
     <div ref={box}>
       <Panel
         title={
-          <div className="flex flex-col">
-            <b className="text-[17px]">
-              {r.full_name} · {r.user_code}
-            </b>
-            <span className="text-[13px] text-mut">
-              {r.sponsor_name ? `Sponsor: ${r.sponsor_name} (${r.sponsor_code})` : ' '}
-            </span>
-          </div>
+          // No sponsor line here (bhaiya, 7 Dec): only whose payment it is.
+          <b className="text-[17px]">
+            {r.full_name} · {r.user_code}
+          </b>
         }
         right={statusChip(r.status)}
       >
