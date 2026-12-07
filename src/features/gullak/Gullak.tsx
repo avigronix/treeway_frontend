@@ -265,7 +265,7 @@ function Savings({ g }: { g: GullakView }) {
         </span>
       </Hero>
       <Card className="gap-3">
-        <h2 className="m-0 text-[14.5px] font-bold">Put money in</h2>
+        <h2 className="m-0 text-[14.5px] font-bold">Deposit money</h2>
         <span className="text-[13px] text-mut">
           From your Income Wallet (your own earnings){income !== undefined ? `: ${formatMoney(income)}` : ''}.
           No charge.
@@ -293,7 +293,7 @@ function Savings({ g }: { g: GullakView }) {
           </Note>
         )}
         <Button busy={putting} disabled={!g.enabled} onClick={put}>
-          Put in Gullak
+          Deposit in Gullak
         </Button>
       </Card>
 

@@ -36,9 +36,10 @@ export function checkAmount(
   text: string,
   { min, max, balance }: { min?: number; max?: number; balance?: number },
 ): AmountCheck {
+  const fmt = (n: number) => `₹${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(n)}`;
+  if (!text.trim()) return { ok: false, error: min ? `Type the amount (minimum ${fmt(min)}).` : 'Type the amount.' };
   const a = parseAmount(text);
   if (a === null) return { ok: false, error: 'Enter the amount in ₹ (at most 2 decimals).' };
-  const fmt = (n: number) => `₹${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(n)}`;
   if (min !== undefined && toPaise(a) < toPaise(min)) return { ok: false, error: `Minimum is ${fmt(min)}.` };
   if (max !== undefined && toPaise(a) > toPaise(max)) return { ok: false, error: `Maximum is ${fmt(max)}.` };
   if (balance !== undefined && toPaise(a) > toPaise(balance))

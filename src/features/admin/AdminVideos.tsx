@@ -144,6 +144,10 @@ function DayForm({
         if (!ended) void save();
       }}
     >
+      <h3 className="m-0 rounded-lg bg-tint px-3 py-2 text-[15px] font-bold" data-testid="video-day-heading">
+        Videos for {day === today ? 'Today · ' : day === istDayKeyAfter(1) ? 'Tomorrow · ' : ''}
+        {dayText(day)}
+      </h3>
       <div className="flex flex-wrap items-end gap-3">
         <TextField
           label="Start time (India time)"
@@ -163,7 +167,8 @@ function DayForm({
       {live && (
         <Note>
           Members are watching these now: you can fix a link or a title, and move the start time earlier.
-          Adding or removing videos is not possible on a live day.
+          Adding or removing videos is not possible on a live day. To add videos for another day, tap Tomorrow
+          above or a day in the Schedule below.
         </Note>
       )}
       {!ended && startTime >= '20:00' && (

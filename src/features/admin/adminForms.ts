@@ -103,7 +103,7 @@ export function checkVideoRows(rows: VideoRow[]): { items: VideoItem[]; errs: Vi
     const bad = r.platform && r.url.trim() ? linkProblem(r.platform, r.url.trim()) : null;
     if (!r.url.trim()) e.url = 'Paste the video link.';
     else if (bad) e.url = bad; // only set real problems: an `undefined` key would count as an error
-    if (r.title.trim().length < 2) e.title = 'Write a short title.';
+    if (r.title.trim().length < 2) e.title = 'Write a title (at least 2 letters).';
     else if (r.title.trim().length > 120) e.title = 'Keep the title under 120 letters.';
     if (!e.platform && !e.url && !e.title)
       items.push({ platform: r.platform as Platform, url: r.url.trim(), title: r.title.trim() });

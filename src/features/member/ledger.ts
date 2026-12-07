@@ -136,7 +136,7 @@ export function describeRow(row: LedgerRow, now: Date = new Date()): RowView {
     case 'gullak_buy':
       return { title: 'Bought Gullak', detail: when, note: wallet };
     case 'gullak_deposit':
-      return { title: 'Put in Gullak', detail: when, note: wallet };
+      return { title: 'Deposit in Gullak', detail: when, note: wallet };
     case 'gullak_withdraw':
       return { title: 'Taken out of Gullak', detail: when, note: wallet };
     case 'gullak_interest':
