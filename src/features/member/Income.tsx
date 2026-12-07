@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router';
 import type { IncomePeriod } from '@/api/member';
 import { Card, Chip, ErrorBox, Money, Note, Pills, Skeleton, Tabs } from '@/components/ui';
+import { useConfig } from '@/features/auth/usePublic';
 import { useIncomeSummary } from './data';
 import { HistoryList } from './HistoryList';
 import { LevelIncomeTab } from './LevelIncome';
@@ -40,10 +41,13 @@ const GULLAK_INCOME: { type: string; label: string }[] = [
 export default function Income() {
   const [params, setParams] = useSearchParams();
   const tab: IncomeTab = params.get('tab') === 'levels' ? 'levels' : 'all';
+  // The server's cut (2% TDS + 4% service + 5% Single Leg = 11% on every income since 7 Dec); words only.
+  const pct = useConfig().data?.cut_percent;
+  const cut = pct ? Object.values(pct).reduce((a, b) => a + b, 0) : null;
   return (
     <MemberPage
       title="My income"
-      subtitle="Every amount is after the cut (10%; Gullak 11%)"
+      subtitle={cut ? `Every amount is after the ${cut}% cut` : 'Every amount is after the cut'}
       className="gap-[11px]"
     >
       <Tabs

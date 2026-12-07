@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { qk } from '@/api/keys';
 import { videosApi, type TodayVideo } from '@/api/videos';
+import { useConfig } from '@/features/auth/usePublic';
 import { MemberPage } from '@/features/member/MemberPage';
 import { Card, Chip, ErrorBox, Money, Note, Skeleton, SkeletonList } from '@/components/ui';
 import { formatDay, formatTime } from '@/lib/dates';
@@ -32,8 +33,9 @@ export default function Videos() {
     staleTime: 60_000,
   });
   const t = today.data;
-  // An inactive ID (Vinay 3 Nov): videos every day, no day number; its 150 days start at activation.
+  // An inactive ID (Vinay 3 Nov; 30 days from sign-up, bhaiya 7 Dec): no day number; its 120 days start at activation.
   const free = !!t && t.eligible && t.day_no === null;
+  const activeDays = useConfig().data?.video.days; // an active ID's days (120), from the server
 
   return (
     <MemberPage
@@ -101,11 +103,17 @@ export default function Videos() {
 
           {free && (
             <Note tone="info">
-              You get {formatMoney(t.reward)} a day in your Product Wallet even before your ID is active.
-              Activate your ID to use it in the Shop. Your {t.days_total} days start on the day you activate.
+              You get {formatMoney(t.reward)} a day in your Product Wallet for {t.days_total} days from sign-up,
+              even before your ID is active. Activate your ID to use it in the Shop.
+              {activeDays ? ` Your ${activeDays} days start on the day you activate.` : ''}
             </Note>
           )}
-          {!t.eligible && t.day_no !== null && t.day_no > t.days_total ? (
+          {t.free_over ? (
+            <Note tone="warn">
+              Your {t.days_total} free days of daily videos are complete. Activate your ID
+              {activeDays ? ` to watch for ${activeDays} days more` : ' to watch again'}.
+            </Note>
+          ) : !t.eligible && t.day_no !== null && t.day_no > t.days_total ? (
             <Note>Your {t.days_total} days of daily videos are complete.</Note>
           ) : !t.ready && t.starts_at ? (
             <Note>

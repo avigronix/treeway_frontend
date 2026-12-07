@@ -39,6 +39,7 @@ export const PLAN_GROUPS: GroupDef[] = [
       { path: ['per_day'], label: 'Most videos a day (each day can have 1 up to this)', kind: 'int' },
       { path: ['seconds'], label: 'Seconds per video', kind: 'int' },
       { path: ['days'], label: 'Days from activation', kind: 'int' },
+      { path: ['inactive_days'], label: 'Days for an inactive ID (from sign-up)', kind: 'int' },
     ],
   },
   {
@@ -85,8 +86,16 @@ export const PLAN_GROUPS: GroupDef[] = [
       { path: ['royalty_percent'], label: 'Royalty per rank (% of turnover)', kind: 'percent' },
       { path: ['leg_cap_percent'], label: 'Team line rule (% from one line)', kind: 'percent' },
       { path: ['pay_day'], label: 'Pay day of month', kind: 'int' },
+      {
+        path: ['new_join_percent'],
+        label: 'Silver+ new joinings a month (% of the rank need)',
+        kind: 'percent',
+      },
+      { path: ['distributor_months'], label: 'Distributor royalty (months)', kind: 'int' },
     ],
-    note: 'Royalty pool when empty: goes to the company.',
+    note:
+      'Each member is in the pool of their rank and the rank below it. A pool nobody qualifies for goes to the ' +
+      'company; a skipped share stays with the others in that pool.',
   },
 ];
 

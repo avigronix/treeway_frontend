@@ -1,13 +1,57 @@
 import { useQuery } from '@tanstack/react-query';
-import { memberApi } from '@/api/member';
+import { memberApi, type MyRank } from '@/api/member';
 import { Bar, Card, Chip, ErrorBox, Money, Note, SkeletonList } from '@/components/ui';
-import { formatDay, formatWhen, ordinal } from '@/lib/dates';
+import { formatDay, formatWhen, istDayKey, ordinal } from '@/lib/dates';
 import { formatCount } from '@/lib/money';
 import { monthName } from './ledger';
 import { MemberPage } from './MemberPage';
 import { directsLines, rankLabel } from './rankText';
 
 // B5 "Rank and Royalty" from GET /rank/me (directs live; team numbers from the night count, `as_of`).
+// Royalty rules (bhaiya 7 Dec), all decided by the server: the pools of my rank and the one below it, the
+// Distributor pool for 6 months, and Silver+ need new joinings in the team each month (1% of the rank's need).
+
+function RoyaltyRule({ d }: { d: MyRank }) {
+  const r = d.royalty;
+  const thisMonth = istDayKey().slice(0, 7);
+  const targetLater = r.target_from !== null && r.target_from.slice(0, 7) > thisMonth;
+  const met = r.new_joins_needed > 0 && r.new_joins_this_month >= r.new_joins_needed;
+  return (
+    <Card className="gap-2" aria-label="My royalty">
+      <b className="text-[14.5px]">
+        My royalty pools: {r.pools.length ? r.pools.join(' + ') : 'none this month'}
+      </b>
+      {r.new_joins_needed > 0 && (
+        <>
+          <div className="flex items-center justify-between gap-2.5 text-[13px]">
+            <span>New joinings in my team this month</span>
+            <span className="num font-bold">
+              {formatCount(r.new_joins_this_month)} / {formatCount(r.new_joins_needed)}
+            </span>
+          </div>
+          <Bar
+            value={Math.min(r.new_joins_this_month, r.new_joins_needed)}
+            max={r.new_joins_needed}
+            label="New joinings this month"
+            gold
+          />
+          <span className="text-[13px] text-mut">
+            {targetLater
+              ? `This is needed from ${monthName(r.target_from)}. This month your ${d.rank_name} royalty is paid without it.`
+              : met
+                ? `Done for this month: your ${d.rank_name} royalty will be paid.`
+                : `Bring ${formatCount(r.new_joins_needed - r.new_joins_this_month)} more this month, or the ${d.rank_name} royalty of this month is not paid to you.`}
+          </span>
+        </>
+      )}
+      {r.distributor_until && (
+        <span className="text-[13px] text-mut">
+          The Distributor royalty is paid for 6 months: until {monthName(r.distributor_until)}.
+        </span>
+      )}
+    </Card>
+  );
+}
 
 export default function Rank() {
   const r = useQuery({ queryKey: ['income', 'rank'], queryFn: ({ signal }) => memberApi.rank(signal) });
@@ -39,6 +83,8 @@ export default function Rank() {
               )}
             </span>
           </div>
+
+          {d.rank > 0 && <RoyaltyRule d={d} />}
 
           {d.next && (
             <Card className="gap-2">
@@ -84,6 +130,9 @@ export default function Rank() {
                       {formatCount(s.need)} {s.counts}
                       {s.counts === 'active team' ? ' (50:50 rule)' : ''}
                     </span>
+                    {s.reward && (
+                      <span className="text-[12.5px] font-bold text-goldink">Reward: {s.reward}</span>
+                    )}
                   </div>
                   {s.status === 'done' ? (
                     <Chip tone="ok">Done ✓</Chip>

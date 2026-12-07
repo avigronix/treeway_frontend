@@ -294,7 +294,8 @@ export interface paths {
         /**
          * Upi Detail
          * @description UPI ID and / or QR picture for withdrawals (Vinay, 4 Dec). Multipart: upi_id, pan (if none saved), otp, qr,
-         *     qr_remove=1. Needs an email OTP; unlike the bank, withdrawals do NOT pause. Both empty = UPI removed.
+         *     qr_remove=1. Needs an email OTP; like the bank, withdrawals pause 24 hours after it (bhaiya 7 Dec). Both empty =
+         *     UPI removed.
          *     An old QR file is kept: a withdrawal asked before the change still shows the QR it was asked with.
          */
         put: operations["upi_detail_api_v1_users_upi_detail_put"];
@@ -847,6 +848,7 @@ export interface paths {
         /**
          * Super3 Tree
          * @description A spot with 2 rows below it. Members can open only trees under their own spots.
+         *     `above` (the spot over it, with a name) is for admins only (bhaiya, 6 Dec): a member never sees who is above.
          */
         get: operations["super3_tree_api_v1_super3_tree_get"];
         put?: never;
@@ -1211,6 +1213,27 @@ export interface paths {
         put?: never;
         /** Admin Member Status */
         post: operations["admin_member_status_api_v1_admin_members__userCode__status_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/members/{userCode}/name": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Admin Member Name
+         * @description Corrects the member's name (bhaiya, 6 Dec). Audited (old, new, reason); the member is told by mail and stays
+         *     logged in. Money, team and IDs do not change.
+         */
+        post: operations["admin_member_name_api_v1_admin_members__userCode__name_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2559,6 +2582,27 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/gullak/buy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Buy From Wallet
+         * @description ₹100 from my Income or Fund Wallet (bhaiya, 4 Dec): the Gullak opens at once, no admin step. Active or
+         *     inactive. A UPI request still waiting must be finished first (it would be one Gullak too many).
+         */
+        post: operations["buy_from_wallet_api_v1_gullak_buy_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/gullak/deposits": {
         parameters: {
             query?: never;
@@ -3604,6 +3648,16 @@ export interface components {
             remark: string;
             /** Mobile */
             mobile: string;
+        };
+        /**
+         * AdminNameModel
+         * @description bhaiya, 6 Dec: the admin can correct a member's name (the member can still change it in Profile).
+         */
+        AdminNameModel: {
+            /** Remark */
+            remark: string;
+            /** Full Name */
+            full_name: string;
         };
         /** AdminOrder */
         AdminOrder: {
@@ -6219,6 +6273,23 @@ export interface components {
              */
             line_spots: number;
         };
+        /** GullakBuyModel */
+        GullakBuyModel: {
+            /**
+             * Wallet
+             * @enum {string}
+             */
+            wallet: "income" | "fund";
+        };
+        /** GullakCut */
+        GullakCut: {
+            /** Tds */
+            tds: number;
+            /** Service */
+            service: number;
+            /** Single Leg */
+            single_leg: number;
+        };
         /** GullakDeposit */
         GullakDeposit: {
             /** Id */
@@ -6303,6 +6374,19 @@ export interface components {
             /** Reviewed At */
             reviewed_at: string | null;
         };
+        /**
+         * GullakSplit
+         * @description Where the ₹100 goes (bhaiya, 4 Dec) and the cut on Gullak income (2 + 4 + 5 = 11%).
+         */
+        GullakSplit: {
+            /** Sponsor */
+            sponsor: number;
+            /** Autopool */
+            autopool: number;
+            /** Company */
+            company: number;
+            cut_percent: components["schemas"]["GullakCut"];
+        };
         /** GullakView */
         "GullakView-Input": {
             /**
@@ -6320,6 +6404,7 @@ export interface components {
             /** @description My latest ₹100 Gullak payment request */
             request: components["schemas"]["GullakRequest"] | null;
             autopool: components["schemas"]["GullakAutopool"];
+            split: components["schemas"]["GullakSplit"];
             /** Opening Charge */
             opening_charge: number;
             /** Deposit Charge Percent */
@@ -6352,17 +6437,7 @@ export interface components {
             /** @description My latest ₹100 Gullak payment request */
             request: components["schemas"]["GullakRequest"] | null;
             autopool: components["schemas"]["GullakAutopool"];
-            /** Where the ₹100 goes (sponsor / autopool / company, rupees) and the Gullak income cut (%) */
-            split: {
-                sponsor: number;
-                autopool: number;
-                company: number;
-                cut_percent: {
-                    tds: number;
-                    service: number;
-                    single_leg: number;
-                };
-            };
+            split: components["schemas"]["GullakSplit"];
             /** Opening Charge */
             opening_charge: number;
             /** Deposit Charge Percent */
@@ -7403,6 +7478,7 @@ export interface components {
              * @description The next night count (IST 12:20 AM)
              */
             next_count_at: string;
+            royalty: components["schemas"]["RoyaltyRule"];
         };
         /** MyRank */
         "MyRank-Output": {
@@ -7435,6 +7511,7 @@ export interface components {
              * @description The next night count (IST 12:20 AM)
              */
             next_count_at: string;
+            royalty: components["schemas"]["RoyaltyRule"];
         };
         /** MyWithdrawal */
         MyWithdrawal: {
@@ -8223,6 +8300,8 @@ export interface components {
             self_help: number;
             /** S3 Hold */
             s3_hold: number;
+            /** S3 Board Hold */
+            s3_board_hold: number;
             /** S3 Level Pool */
             s3_level_pool: number;
             /** Gullak Held */
@@ -8457,6 +8536,12 @@ export interface components {
             each: number;
             /** To Company */
             to_company: number;
+            /**
+             * Skipped
+             * @description In this pool by rank but not paid: Distributor after 6 months, or the 1% new joinings not met
+             * @default 0
+             */
+            skipped: number;
         };
         /** RankStep */
         RankStep: {
@@ -8476,6 +8561,16 @@ export interface components {
              * @enum {string}
              */
             status: "done" | "next" | "locked";
+            /**
+             * Reward
+             * @description Rank reward given by the company (Silver Press ... Diamond Car)
+             */
+            reward: string | null;
+            /**
+             * New Joins Needed
+             * @description Royalty: new active joinings needed a month at this rank (1%); 0 = none
+             */
+            new_joins_needed: number;
         };
         /** RateNotSet */
         RateNotSet: {
@@ -8584,6 +8679,37 @@ export interface components {
             to_company: number;
             /** Snapshot As Of */
             snapshot_as_of: string | null;
+        };
+        /**
+         * RoyaltyRule
+         * @description bhaiya 7 Dec: last 2 ranks' pools, Distributor pool 6 months, Silver+ 1% new joinings a month.
+         */
+        RoyaltyRule: {
+            /**
+             * Pools
+             * @description Rank pools the member is in now, e.g. ['Distributor', 'Silver']
+             */
+            pools: string[];
+            /**
+             * New Joins This Month
+             * @description New active IDs in the full team this month (as of the night count)
+             */
+            new_joins_this_month: number;
+            /**
+             * New Joins Needed
+             * @description For the member's own rank (Silver+); 0 = no target
+             */
+            new_joins_needed: number;
+            /**
+             * Target From
+             * @description First month the target applies (the month after the rank)
+             */
+            target_from: string | null;
+            /**
+             * Distributor Until
+             * @description Last month of the Distributor pool (6 months)
+             */
+            distributor_until: string | null;
         };
         /** RunState */
         RunState: {
@@ -8878,6 +9004,13 @@ export interface components {
             s3_shares: number;
             /** On Hold */
             on_hold: number;
+            /**
+             * Board8 Held
+             * @description Board 8 income (before cuts) held until the member has 8 active directs
+             */
+            board8_held: number;
+            /** Board8 Directs Needed */
+            board8_directs_needed: number;
             /** Journeys */
             journeys: components["schemas"]["Journey"][];
             /** Boards */
@@ -8900,6 +9033,13 @@ export interface components {
             s3_shares: number;
             /** On Hold */
             on_hold: number;
+            /**
+             * Board8 Held
+             * @description Board 8 income (before cuts) held until the member has 8 active directs
+             */
+            board8_held: number;
+            /** Board8 Directs Needed */
+            board8_directs_needed: number;
             /** Journeys */
             journeys: components["schemas"]["Journey"][];
             /** Boards */
@@ -9271,10 +9411,18 @@ export interface components {
              * @description Activation date is Day 1
              */
             day_no: number | null;
-            /** Days Total */
+            /**
+             * Days Total
+             * @description Active ID: video days from activation (120). Inactive ID: free days from sign-up (30)
+             */
             days_total: number;
             /** Eligible */
             eligible: boolean;
+            /**
+             * Free Over
+             * @description An inactive ID whose free days are over: activate to watch again
+             */
+            free_over: boolean;
             /**
              * Ready
              * @description False = no videos today, or today's start time is still ahead: no lock, no ₹20 yet
@@ -11507,6 +11655,41 @@ export interface operations {
         requestBody: {
             content: {
                 "application/json": components["schemas"]["MemberStatusModel"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_List_Any__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    admin_member_name_api_v1_admin_members__userCode__name_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                userCode: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["AdminNameModel"];
             };
         };
         responses: {
@@ -13977,6 +14160,39 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Envelope_GullakView_"];
+                };
+            };
+        };
+    };
+    buy_from_wallet_api_v1_gullak_buy_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["GullakBuyModel"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            201: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_List_Any__"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };

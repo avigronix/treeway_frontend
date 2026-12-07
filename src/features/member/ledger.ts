@@ -56,7 +56,7 @@ const str = (v: unknown) => (typeof v === 'string' || typeof v === 'number' ? St
 const who = (m: Record<string, unknown>) =>
   m.from_name ? `${str(m.from_name)} (${str(m.from)})` : str(m.from);
 
-/** "₹100 − ₹10": what the income was before the 10% cut, and the cut. Display only (paise-exact). */
+/** "₹100 − ₹10": what the income was before the cut (11%), and the cut. Display only (paise-exact). */
 export function cutText(
   row: Pick<LedgerRow, 'gross' | 'tds' | 'service' | 'single_leg' | 'other_cut'>,
 ): string | null {

@@ -120,7 +120,8 @@ function PayConfirm({ p, onClose }: { p: Schema<'PayoutPreview-Output'>; onClose
         <>
           <Note tone="warn">
             Royalty pool <Money value={p.royalty.pool_total} /> for{' '}
-            {formatCount(p.royalty.ranks.reduce((a, r) => a + r.members, 0))} members (of it,{' '}
+            {formatCount(p.royalty.ranks.reduce((a, r) => a + r.members, 0))} places in the rank pools (a member
+            can be in 2; of it,{' '}
             <Money value={p.royalty.to_company} /> goes to the company). S3 Level pool{' '}
             <Money value={p.s3_level.pool_total} /> for {formatCount(p.s3_level.members)} members (
             <Money value={p.s3_level.to_company} /> to the company). This cannot be undone.
@@ -178,7 +179,12 @@ function Payouts() {
               {d.royalty.ranks.map((r) => (
                 <tr key={r.rank}>
                   <td className={td}>{r.name}</td>
-                  <td className={cx(td, 'num')}>{formatCount(r.members)}</td>
+                  <td className={cx(td, 'num')}>
+                    {formatCount(r.members)}
+                    {r.skipped ? (
+                      <span className="block text-xs text-mut">{formatCount(r.skipped)} skipped</span>
+                    ) : null}
+                  </td>
                   <td className={td}>{r.members ? <Money value={r.each} /> : '–'}</td>
                   <td className={td}>{r.to_company ? <Money value={r.to_company} /> : '–'}</td>
                 </tr>
@@ -186,7 +192,9 @@ function Payouts() {
             </Table>
             <span className="text-[13px] text-mut">
               Turnover <Money value={d.royalty.turnover} /> · each rank pool{' '}
-              <Money value={d.royalty.pool_each_rank} />
+              <Money value={d.royalty.pool_each_rank} />. Members are in the pool of their rank and the rank
+              below it. Skipped: the Distributor pool after 6 months, or Silver+ without the month's new joinings
+              (their share stays with the others in that pool).
             </span>
             {d.note && <Note>{d.note}</Note>}
           </Panel>

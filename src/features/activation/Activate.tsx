@@ -52,6 +52,7 @@ function StatusCard({
 }) {
   const pending = last?.status === 'pending';
   const rejected = last?.status === 'rejected';
+  const videoDays = useConfig().data?.video.days;
   return (
     <Card className="gap-3.5">
       <div className="flex items-start justify-between gap-2.5">
@@ -95,7 +96,7 @@ function StatusCard({
         <Step n={3} state="todo">
           <b className="text-[13px] text-mut">ID active</b>
           <span className="text-xs text-mut">
-            Income, your referral link and the Shop start; your 150 video days start
+            Income, your referral link and the Shop start; your {videoDays ? `${videoDays} ` : ''}video days start
           </span>
         </Step>
       </Timeline>

@@ -9,7 +9,7 @@ import * as v from '@/lib/validators';
 import { upiProblem } from '@/features/money/moneyForm';
 
 // UPI for withdrawals (Vinay, 4 Dec): a UPI ID and / or a QR picture, as well as or instead of the bank. Needs an
-// email OTP; unlike the bank, withdrawals do not pause. The server checks again and its answer wins.
+// email OTP; like the bank, withdrawals pause 24 hours after it (bhaiya 7 Dec). The server checks again and its answer wins.
 
 /** My saved QR (private file, fetched with my token). */
 function MyQr({ path }: { path: string }) {
@@ -74,7 +74,7 @@ export function UpiForm({ me }: { me: Me }) {
       setOtpTo(null);
       setQr(null);
       setRemoveQr(false);
-      setSaved(msg || 'UPI details saved.');
+      setSaved(`${msg || 'UPI details saved.'} Withdrawals pause for 24 hours.`);
     } catch (err) {
       // Wrong / old OTP or no answer: refresh what the server has; never send it again by itself.
       await qc.invalidateQueries({ queryKey: qk.me });
@@ -94,7 +94,8 @@ export function UpiForm({ me }: { me: Me }) {
     >
       <b className="text-[15px]">UPI for withdrawals</b>
       <Note>
-        Our team can also pay you by UPI. Give your UPI ID, your QR, or both. To change it you need an OTP.
+        Our team can also pay you by UPI. Give your UPI ID, your QR, or both. To change it you need an OTP,
+        and withdrawals pause for 24 hours.
       </Note>
       <TextField
         label="UPI ID"

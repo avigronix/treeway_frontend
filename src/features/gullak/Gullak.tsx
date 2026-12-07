@@ -30,7 +30,7 @@ import { useUtrSend } from '@/features/money/useUtrSend';
 import { useGullak } from './useGullak';
 
 // Gullak (Vinay + bhaiya, 4 Dec). Before buying: what the ₹100 does and the UPI form (active or inactive ID).
-// After: my savings (own earnings from the Income Wallet, no charge, 12% a year after 6 months) and my autopool
+// After: my savings (own earnings from the Income Wallet, no charge, 12% a year after 12 months, bhaiya 7 Dec) and my autopool
 // spots. Every number comes from the server; buttons send once and the screen refreshes after each action.
 
 export default function Gullak() {
@@ -301,7 +301,7 @@ function Savings({ g }: { g: GullakView }) {
       {g.deposits.length === 0 ? (
         <Empty
           title="Nothing saved yet"
-          text="Put some of your earnings in. It grows 12% a year after 6 months."
+          text={`Put some of your earnings in. It grows ${g.interest_percent}% a year after ${g.min_months} months.`}
         />
       ) : (
         <Card flat>

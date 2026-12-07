@@ -226,7 +226,17 @@ export function Super3Tab({ code }: { code: string }) {
                   : '2 directs needed'
             }
           />
-          <Kpi label="On hold" value={<Money value={d.on_hold} />} />
+          <Kpi
+            label="On hold"
+            value={<Money value={d.on_hold} />}
+            small={
+              d.board8_held > 0 ? (
+                <>
+                  Board 8 held <Money value={d.board8_held} /> (needs {d.board8_directs_needed} active directs)
+                </>
+              ) : undefined
+            }
+          />
           <Kpi
             label="Recycle IDs"
             value={formatCount(d.recycle_ids)}

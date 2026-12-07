@@ -26,7 +26,7 @@ import { MemberPage } from './MemberPage';
 import { UpiForm } from './UpiForm';
 
 // Profile and bank: my details (email change needs an OTP), bank + PAN (OTP, then withdrawals pause 24 h), UPI
-// (OTP, no pause; UpiForm.tsx),
+// (OTP, then withdrawals pause 24 h too, bhaiya 7 Dec; UpiForm.tsx),
 // password (other devices are logged out), log out everywhere.
 
 type Tab = 'details' | 'bank' | 'password';

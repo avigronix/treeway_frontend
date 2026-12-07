@@ -47,10 +47,15 @@ export function checkAmount(
   return { ok: true, amount: a };
 }
 
-/** Hours left of the 24 h withdrawal pause after a bank change (a hint; the server decides). */
-export function bankHoldHoursLeft(bankUpdatedAt: string | null | undefined, now = Date.now()): number {
-  if (!bankUpdatedAt) return 0;
-  const left = new Date(bankUpdatedAt).getTime() + 24 * 3600_000 - now;
+/** Hours left of the 24 h withdrawal pause after a bank, UPI or QR change (bhaiya 7 Dec; a hint, the server
+ * decides). Pass every "changed at" time; the latest one counts. */
+export function bankHoldHoursLeft(
+  changedAt: string | null | undefined | (string | null | undefined)[],
+  now = Date.now(),
+): number {
+  const times = (Array.isArray(changedAt) ? changedAt : [changedAt]).filter((t): t is string => !!t);
+  if (!times.length) return 0;
+  const left = Math.max(...times.map((t) => new Date(t).getTime())) + 24 * 3600_000 - now;
   return left > 0 ? Math.ceil(left / 3600_000) : 0;
 }
 

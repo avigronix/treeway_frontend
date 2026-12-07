@@ -62,7 +62,7 @@ export function Super3Card({ status, big = false }: { status: Super3Status | und
   );
 }
 
-/** "Today's videos: Done ✓ · +₹20 · day 37 of 150" from GET /videos/today. */
+/** "Today's videos: Done ✓ · +₹20 · day 37 of 120" from GET /videos/today. */
 export function VideosCard({ className }: { className?: string }) {
   const v = useVideosToday().data;
   let head: ReactNode = <Skeleton className="h-5 w-16" />;
@@ -70,7 +70,7 @@ export function VideosCard({ className }: { className?: string }) {
   if (v) {
     if (v.all_done) {
       head = <b className="text-lg text-ok">Done ✓</b>;
-      // An inactive ID's days have no number (Vinay 3 Nov): its 150 days start at activation.
+      // An inactive ID's days have no number (Vinay 3 Nov): its 120 days start at activation.
       foot =
         v.day_no === null
           ? `${formatMoney(v.reward, 'always')} · Product Wallet`
@@ -86,6 +86,10 @@ export function VideosCard({ className }: { className?: string }) {
       // A start time is set for today (Vinay 22 Oct): no lock before it.
       head = <b className="text-lg">{formatTime(v.starts_at)}</b>;
       foot = 'Starts today';
+    } else if (v.free_over) {
+      // bhaiya 7 Dec: an inactive ID gets 30 days from sign-up.
+      head = <b className="text-lg">Complete</b>;
+      foot = `Your ${v.days_total} free days are over · activate`;
     } else if (v.day_no !== null && v.day_no > v.days_total) {
       head = <b className="text-lg">Complete</b>;
       foot = `All ${v.days_total} days are over`;

@@ -139,6 +139,12 @@ export default function Super3Tree() {
         <NotIn s={s} />
       ) : (
         <>
+          {s.board8_held > 0 && (
+            <Note tone="warn">
+              Your Board 8 income of <Money value={s.board8_held} /> is kept for you. It is paid when you have{' '}
+              {s.board8_directs_needed} active directs ({s.direct_count} joined so far).
+            </Note>
+          )}
           {all.length > 1 && (
             <Tabs
               label="Which ID"

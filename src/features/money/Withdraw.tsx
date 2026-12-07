@@ -80,7 +80,7 @@ export default function Withdraw() {
   const min = config?.min_withdraw;
   const pending = list.data?.rows.find((r) => r.status === 'pending');
   const noBank = !!me && !canBePaid(me);
-  const holdHours = bankHoldHoursLeft(me?.bank_updated_at);
+  const holdHours = bankHoldHoursLeft([me?.bank_updated_at, me?.upi_updated_at]);
   const payTo = [
     me?.bank_account ? `Bank ${me.bank_account}` : '',
     me?.upi_id ? `UPI ${me.upi_id}` : me?.upi_qr ? 'UPI QR' : '',
@@ -177,7 +177,7 @@ export default function Withdraw() {
         </Note>
       ) : holdHours > 0 ? (
         <Note tone="warn">
-          Bank details were changed recently. You can withdraw in about {holdHours} hour
+          Your bank or UPI details were changed recently. You can withdraw in about {holdHours} hour
           {holdHours === 1 ? '' : 's'}.
         </Note>
       ) : null}

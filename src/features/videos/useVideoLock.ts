@@ -15,7 +15,7 @@ const RETRY_WHEN_FAILED_MS = 30_000;
  * - If /videos/today fails, the app stays open and we try again quietly; the lock comes with the first answer.
  * - At IST midnight the new day's answer is fetched in the background, but the lock only shows at the next
  *   screen change or when the app comes back to the front, never in the middle of a screen.
- * - No videos for the day, after day 150, or an inactive ID: the server says locked = false, so no lock.
+ * - No videos for the day, after day 120, an inactive ID after its 30 days: the server says locked = false, so no lock.
  */
 export function useVideoLock() {
   const qc = useQueryClient();

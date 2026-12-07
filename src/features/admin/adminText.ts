@@ -308,7 +308,14 @@ type PnlData = {
     number
   >;
   kept_out: Record<
-    'tds' | 'self_help' | 's3_hold' | 's3_level_pool' | 'gullak_held' | 'autopool_held' | 'gullak_hold',
+    | 'tds'
+    | 'self_help'
+    | 's3_hold'
+    | 's3_board_hold'
+    | 's3_level_pool'
+    | 'gullak_held'
+    | 'autopool_held'
+    | 'gullak_hold',
     number
   >;
 };
@@ -348,10 +355,11 @@ export function pnlLines(d: PnlData) {
       ['TDS (government money)', k.tds],
       ['Self Help Fund', k.self_help],
       ["On hold (1st direct's ₹300)", k.s3_hold],
+      ['Super 3 Board 8 held (needs 8 directs)', k.s3_board_hold],
       ['S3 Level pool (to be shared)', k.s3_level_pool],
       ['Gullak deposits', k.gullak_held],
       ['Autopool (waiting in the line)', k.autopool_held],
-      ["Gullak sponsors' ₹50 on hold", k.gullak_hold],
+      ["Gullak sponsors' ₹40 on hold", k.gullak_hold],
     ]),
   };
 }
