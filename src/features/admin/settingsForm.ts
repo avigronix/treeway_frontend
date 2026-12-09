@@ -115,6 +115,12 @@ export const CHARGE_GROUPS: GroupDef[] = [
     fields: [{ path: [], label: 'Min withdraw (₹)', kind: 'money' }],
   },
   {
+    key: 'withdraw_multiple',
+    title: 'Withdraw in multiples of',
+    // Vinay 8 Dec: ₹100 -> members ask ₹200, ₹300 ... never the odd balance like ₹455.68.
+    fields: [{ path: [], label: 'Withdraw in multiples of (₹)', kind: 'money' }],
+  },
+  {
     key: 'p2p',
     title: 'P2P',
     fields: [
@@ -178,6 +184,7 @@ export const READ_ONLY_GROUPS: GroupDef[] = [
     title: 'Gullak',
     fields: [
       { path: ['enabled'], label: 'Gullak is on', kind: 'bool' },
+      { path: ['min_deposit'], label: 'Minimum deposit (₹)', kind: 'money' },
       { path: ['deposit_charge_percent'], label: 'Deposit charge (%)', kind: 'percent' },
       { path: ['interest_percent'], label: 'Interest a year (%)', kind: 'percent' },
       { path: ['interest_tds_percent'], label: 'TDS on interest (%)', kind: 'percent' },

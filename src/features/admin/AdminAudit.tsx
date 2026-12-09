@@ -22,6 +22,14 @@ const LABEL: Record<string, string> = {
   admin_block: 'Blocked an admin',
   admin_unblock: 'Unblocked an admin',
   approval_cancelled: 'Waiting approval cancelled (2-admin off)',
+  approval_approve: 'Second admin said yes',
+  approval_reject: 'Second admin said no',
+  withdrawal_clear_requested: 'Asked a second admin to clear a withdrawal',
+  withdrawal_cleared: 'Big withdrawal cleared (second admin)',
+  payment_approve_requested: 'Asked a second admin to approve a payment',
+  wallet_debit_requested: 'Asked a second admin for a debit',
+  pins_issue_requested: 'Asked a second admin to give PINs',
+  reverse_entry_requested: 'Asked a second admin for a reverse entry',
 };
 
 /** The words that matter in one audit row: reason, comment, UTR. Amounts in `detail` are in paise. */

@@ -102,7 +102,7 @@ function Buy({ g }: { g: GullakView }) {
           )}
           <PayFromWallet g={g} />
           <Card className="gap-3">
-            <h2 className="m-0 text-[14.5px] font-bold">Or pay {formatMoney(g.price)} by UPI / bank</h2>
+            <h2 className="m-0 text-[14.5px] font-bold">Or buy by UPI / bank ({formatMoney(g.price)})</h2>
             <CompanyPay />
           </Card>
           <form
@@ -185,20 +185,25 @@ function PayFromWallet({ g }: { g: GullakView }) {
   ];
   return (
     <Card className="gap-3" role="region" aria-label="Pay from my wallet">
-      <h2 className="m-0 text-[14.5px] font-bold">Pay {formatMoney(g.price)} from my wallet</h2>
-      <span className="text-[13px] text-mut">Your Gullak opens at once.</span>
-      <div className="grid grid-cols-1 gap-2.5 min-[360px]:grid-cols-2">
+      <h2 className="m-0 text-[14.5px] font-bold">Buy Gullak ({formatMoney(g.price)}) from my wallet</h2>
+      {/* bhaiya, 8 Dec: the buttons say "Buy" and stay on one line; the balances are shown above them. */}
+      <span className="text-[13px] text-mut">
+        {wallets.map((x) => `${x.label}: ${x.balance === undefined ? '…' : formatMoney(x.balance)}`).join(' · ')}.
+        Your Gullak opens at once.
+      </span>
+      <div className="flex flex-col gap-2.5">
         {wallets.map((x) => (
           <Button
             key={x.key}
             variant="ghost"
+            className="w-full whitespace-nowrap"
             disabled={x.balance === undefined || x.balance < g.price}
             onClick={() => {
               setError(null);
               setPick(x.key);
             }}
           >
-            {x.label} · {x.balance === undefined ? '…' : formatMoney(x.balance)}
+            Buy with {x.label}
           </Button>
         ))}
       </div>
@@ -210,7 +215,7 @@ function PayFromWallet({ g }: { g: GullakView }) {
         </span>
         {error ? <ErrorBox error={error} /> : null}
         <Button busy={paying} onClick={pay}>
-          Pay {formatMoney(g.price)} and open Gullak
+          Buy Gullak · {formatMoney(g.price)}
         </Button>
       </Sheet>
     </Card>
@@ -226,7 +231,7 @@ function Savings({ g }: { g: GullakView }) {
   const [error, setError] = useState<unknown>(null);
   const [done, setDone] = useState<string | null>(null);
   const [taking, setTaking] = useState<GullakDeposit | null>(null);
-  const min = 100;
+  const min = g.min_deposit;
 
   const refresh = () =>
     Promise.all([

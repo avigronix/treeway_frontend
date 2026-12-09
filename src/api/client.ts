@@ -1,4 +1,6 @@
 import { clearToken, emitAuthEvent, getToken } from '@/auth/token';
+import { idleSeconds } from '@/lib/activity';
+import { deviceId } from '@/lib/device';
 
 // Every backend response is {msg, status, data}. Errors also carry data.error.
 export const API_BASE = '/api/v1';
@@ -16,6 +18,7 @@ export const MSG = {
 /** Backend error names (data.error) plus the ones the app adds for network trouble. */
 export type ApiErrorName =
   | 'Unauthorized'
+  | 'Idle'
   | 'Blocked'
   | 'Inactive'
   | 'Forbidden'
@@ -92,8 +95,12 @@ function isEnvelope(x: unknown): x is Envelope<unknown> {
 /** Full response, for the few screens that need the status (e.g. 202 = waiting for a second admin). */
 export async function apiEnvelope<T>(path: string, opts: ApiOptions = {}): Promise<Envelope<T>> {
   const token = getToken();
-  const headers: Record<string, string> = { Accept: 'application/json' };
-  if (token) headers.Authorization = `Bearer ${token}`;
+  // X-Device-Id: the server mails the member on a login from a new phone (security #4, 7 Dec).
+  const headers: Record<string, string> = { Accept: 'application/json', 'X-Device-Id': deviceId() };
+  if (token) {
+    headers.Authorization = `Bearer ${token}`;
+    headers['X-Idle-Seconds'] = String(idleSeconds()); // admin idle logout (the server ignores it for members)
+  }
 
   let body: BodyInit | undefined;
   if (opts.form) body = opts.form;
@@ -156,7 +163,8 @@ export async function apiEnvelope<T>(path: string, opts: ApiOptions = {}): Promi
     // token is a normal form error, e.g. "Wrong ID or password." on the login screen.
     // The reason is set BEFORE the token goes, so every guard that re-renders already knows where to send them.
     if (token) {
-      msg = MSG.loginAgain;
+      // "You were logged out after 60 minutes with no use." says why; any other 401 says log in again.
+      msg = name === 'Idle' && msg ? msg : MSG.loginAgain;
       emitAuthEvent({ type: 'logout', msg });
       clearToken();
     }

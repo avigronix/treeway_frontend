@@ -12,6 +12,7 @@ export type AdminMemberRow = Schema<'AdminMemberRow'>;
 export type AdminMemberDetail = Schema<'AdminMemberDetail-Output'>;
 export type AdminLedgerRow = Schema<'AdminLedgerRow'>;
 export type ApprovalWaiting = Schema<'ApprovalWaiting'>;
+export type Approval = Schema<'Approval'>;
 export type AdminSettings = Schema<'AdminSettings'>;
 export type AdminVideos = Schema<'AdminVideos'>;
 export type VideoItem = Schema<'VideoLinkModel'>;
@@ -47,6 +48,16 @@ export const adminApi = {
     id: number,
     body: { action: 'paid'; utr: string } | { action: 'reject'; remark: string },
   ) => api<unknown>(`/admin/withdrawals/${id}/review`, { json: body }),
+  /** ₹10,000+ with 2-admin approval on: step 1, before anyone pays (202 = waiting for a second admin). */
+  askSecondAdmin: (id: number) =>
+    apiEnvelope<ApprovalWaiting>(`/admin/withdrawals/${id}/ask-second-admin`, { method: 'POST' }),
+
+  /** 2-admin approvals waiting for a decision (i_can_decide = asked by another admin). */
+  approvals: (signal?: AbortSignal) =>
+    api<Schema<'Page_Approval_'>>('/admin/approvals', { query: { status: 'pending', limit: 50 }, signal }),
+  /** Approve runs the action as the first admin asked it; reject needs a reason. */
+  decideApproval: (id: number, action: 'approve' | 'reject', remark?: string) =>
+    api<unknown>(`/admin/approvals/${id}/decide`, { json: { action, remark: remark || null } }),
 
   members: (q: Q, signal?: AbortSignal) =>
     api<AdminMembersPage>('/admin/members', { query: { limit: 20, ...q }, signal }),
@@ -182,6 +193,7 @@ export const adminKeys = {
   dashboard: ['admin', 'dashboard'] as const,
   payments: (q: Q) => ['admin', 'payments', q] as const,
   withdrawals: (q: Q) => ['admin', 'withdrawals', q] as const,
+  approvals: ['admin', 'approvals'] as const,
   members: (q: Q) => ['admin', 'members', q] as const,
   member: (code: string) => ['admin', 'member', code] as const,
   pins: (q: Q) => ['admin', 'pins', q] as const,

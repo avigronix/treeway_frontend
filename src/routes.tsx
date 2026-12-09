@@ -37,6 +37,7 @@ const AdminLayout = lazy(() => import('@/features/admin/AdminLayout'));
 const AdminDash = lazy(() => import('@/features/admin/AdminDash'));
 const AdminFunds = lazy(() => import('@/features/admin/AdminFunds'));
 const AdminWithdrawals = lazy(() => import('@/features/admin/AdminWithdrawals'));
+const AdminApprovals = lazy(() => import('@/features/admin/AdminApprovals'));
 const AdminMembers = lazy(() => import('@/features/admin/AdminMembers'));
 const AdminMember = lazy(() => import('@/features/admin/AdminMember'));
 const AdminSettings = lazy(() => import('@/features/admin/AdminSettings'));
@@ -141,6 +142,7 @@ export const routes: RouteObject[] = [
               { index: true, element: guarded(AdminDash) },
               { path: 'funds', element: guarded(AdminFunds) },
               { path: 'withdrawals', element: guarded(AdminWithdrawals) },
+              { path: 'approvals', element: guarded(AdminApprovals) },
               { path: 'members', element: guarded(AdminMembers) },
               { path: 'members/:code', element: guarded(AdminMember) },
               { path: 'settings', element: guarded(AdminSettings) },

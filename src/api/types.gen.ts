@@ -256,7 +256,8 @@ export interface paths {
         get?: never;
         /**
          * Bank Detail
-         * @description Needs an email OTP, and stops withdrawals for 24 hours (safety if a password is stolen).
+         * @description Needs an email OTP, and stops withdrawals for 24 hours (safety if a password is stolen). The member gets a
+         *     mail (bhaiya 7 Dec, security #4).
          */
         put: operations["bank_detail_api_v1_users_bank_detail_put"];
         post?: never;
@@ -612,6 +613,26 @@ export interface paths {
         get: operations["admin_withdrawals_api_v1_admin_withdrawals_get"];
         put?: never;
         post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/admin/withdrawals/{wdId}/ask-second-admin": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /**
+         * Ask Clear Withdrawal
+         * @description Step 1 of a big withdrawal: a different admin must say yes before anyone pays it.
+         */
+        post: operations["ask_clear_withdrawal_api_v1_admin_withdrawals__wdId__ask_second_admin_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -2951,8 +2972,8 @@ export interface paths {
         put?: never;
         /**
          * Skip Bank Hold
-         * @description Moves the last bank change 25 hours back, so the 24 h withdrawal hold is over (FE #6: withdraw E2E, dev seed).
-         *     Only IDs that already saved a bank account; nothing else changes.
+         * @description Moves the last bank / UPI change 25 hours back, so the 24 h withdrawal hold is over (FE #6: withdraw E2E, dev
+         *     seed; UPI too since bhaiya 7 Dec). Only IDs that already saved one; nothing else changes.
          */
         post: operations["skip_bank_hold_api_v1_dev_skip_bank_hold_post"];
         delete?: never;
@@ -3973,6 +3994,11 @@ export interface components {
             doctor_requests_overdue: number;
             /** Contact Messages New */
             contact_messages_new: number;
+            /**
+             * Approvals For Me
+             * @description 2-admin approvals waiting that THIS admin can decide (asked by another)
+             */
+            approvals_for_me: number;
             /** Oldest Withdrawal */
             oldest_withdrawal: string | null;
             /**
@@ -4141,6 +4167,40 @@ export interface components {
              * @description Admin who marked it paid or rejected
              */
             reviewed_by_name: string | null;
+            /** Cleared By */
+            cleared_by: number | null;
+            /** Cleared At */
+            cleared_at: string | null;
+            /**
+             * Cleared By Name
+             * @description Second admin who said yes to a big withdrawal
+             */
+            cleared_by_name: string | null;
+            /**
+             * Needs Second Admin
+             * @description Pending, big (2-admin approval on) and not cleared yet: cannot be paid until a second admin says yes
+             */
+            needs_second_admin: boolean;
+            /**
+             * Waiting Second Admin
+             * @description An 'Ask a second admin' is waiting
+             */
+            waiting_second_admin: boolean;
+            /**
+             * Approval Id
+             * @description The waiting approval: decide it with /admin/approvals/{id}/decide
+             */
+            approval_id: number | null;
+            /**
+             * Asked By Name
+             * @description Admin who asked for the second yes
+             */
+            asked_by_name: string | null;
+            /**
+             * I Can Clear
+             * @description A waiting ask from ANOTHER admin: I can say yes / no
+             */
+            i_can_clear: boolean;
         };
         /** AdminWithdrawalsPage */
         AdminWithdrawalsPage: {
@@ -4170,7 +4230,7 @@ export interface components {
              * Action
              * @enum {string}
              */
-            action: "payment_approve" | "wallet_debit" | "pins_issue" | "reverse_entry";
+            action: "payment_approve" | "wallet_debit" | "pins_issue" | "reverse_entry" | "withdrawal_clear";
             /** Target */
             target: string;
             /** Amount */
@@ -6413,6 +6473,11 @@ export interface components {
             interest_percent: number;
             /** Min Months */
             min_months: number;
+            /**
+             * Min Deposit
+             * @description Smallest deposit in ₹ (setting; ₹21 since 7 Dec)
+             */
+            min_deposit: number;
             /** Balance */
             balance: number;
             /** Interest If All Withdrawn Today */
@@ -6446,6 +6511,11 @@ export interface components {
             interest_percent: number;
             /** Min Months */
             min_months: number;
+            /**
+             * Min Deposit
+             * @description Smallest deposit in ₹ (setting; ₹21 since 7 Dec)
+             */
+            min_deposit: number;
             /** Balance */
             balance: number;
             /** Interest If All Withdrawn Today */
@@ -8427,6 +8497,8 @@ export interface components {
             product_wallet_on_activation: number;
             /** Min Withdraw */
             min_withdraw: number;
+            /** Withdraw Multiple */
+            withdraw_multiple: number;
             /** Cut Percent */
             cut_percent: {
                 [key: string]: number;
@@ -10543,6 +10615,46 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Envelope_AdminWithdrawalsPage_"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    ask_clear_withdrawal_api_v1_admin_withdrawals__wdId__ask_second_admin_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                wdId: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_List_Any__"];
+                };
+            };
+            /** @description Waiting for a second admin */
+            202: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Envelope_ApprovalWaiting_"];
                 };
             };
             /** @description Validation Error */

@@ -25,6 +25,13 @@ export const useWithdrawals = (q: Q) =>
     placeholderData: (p) => p,
   });
 
+export const useApprovals = () =>
+  useQuery({
+    queryKey: adminKeys.approvals,
+    queryFn: ({ signal }) => adminApi.approvals(signal),
+    refetchInterval: 60_000,
+  });
+
 export const useMembers = (q: Q) =>
   useQuery({
     queryKey: adminKeys.members(q),

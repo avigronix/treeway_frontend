@@ -34,13 +34,20 @@ export type AmountCheck = { ok: true; amount: number } | { ok: false; error: str
 /** min / max / balance hints, all in exact paise. */
 export function checkAmount(
   text: string,
-  { min, max, balance }: { min?: number; max?: number; balance?: number },
+  { min, max, balance, step }: { min?: number; max?: number; balance?: number; step?: number },
 ): AmountCheck {
   const fmt = (n: number) => `₹${new Intl.NumberFormat('en-IN', { maximumFractionDigits: 2 }).format(n)}`;
   if (!text.trim()) return { ok: false, error: min ? `Type the amount (minimum ${fmt(min)}).` : 'Type the amount.' };
   const a = parseAmount(text);
   if (a === null) return { ok: false, error: 'Enter the amount in ₹ (at most 2 decimals).' };
   if (min !== undefined && toPaise(a) < toPaise(min)) return { ok: false, error: `Minimum is ${fmt(min)}.` };
+  // Withdrawals only in multiples of ₹100 (Vinay 8 Dec); the same words as the server.
+  if (step && toPaise(step) > 0 && toPaise(a) % toPaise(step) !== 0) {
+    const s = toPaise(step);
+    const first = Math.ceil(toPaise(min ?? step) / s) * s;
+    const like = [0, 1, 2].map((i) => fmt((first + i * s) / 100)).join(', ');
+    return { ok: false, error: `Withdraw in multiples of ${fmt(step)}, like ${like}.` };
+  }
   if (max !== undefined && toPaise(a) > toPaise(max)) return { ok: false, error: `Maximum is ${fmt(max)}.` };
   if (balance !== undefined && toPaise(a) > toPaise(balance))
     return { ok: false, error: `You have only ${fmt(balance)} in your Income Wallet.` };
@@ -80,4 +87,12 @@ export function canBePaid(
 export function upiProblem(upi: string): string {
   const t = upi.replace(/\s+/g, '');
   return t && !UPI_RE.test(t) ? 'UPI ID looks wrong (example: name@okaxis).' : '';
+}
+
+/** The biggest amount of the balance that can be withdrawn in steps (₹455.68 in ₹100s -> 400), or null when that is
+ * under the minimum. Only for the "All" button; the server decides. */
+export function allInSteps(balance: number, step: number | undefined, min = 0): number | null {
+  const s = step ? toPaise(step) : 1;
+  const p = Math.floor(toPaise(balance) / s) * s;
+  return p > 0 && p >= toPaise(min) ? p / 100 : null;
 }

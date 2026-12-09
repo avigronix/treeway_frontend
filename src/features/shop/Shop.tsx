@@ -12,6 +12,7 @@ import {
   Money,
   Note,
   Pills,
+  Sheet,
   SkeletonList,
   TextField,
 } from '@/components/ui';
@@ -23,17 +24,45 @@ import { cart, cartCount, cartTotal, useMemberCart } from './cart';
 
 // D2 "Shop": products bought with the Product Wallet (a shortfall comes from the Fund / Income Wallet).
 
+/** bhaiya, 8 Dec ("click karne per bada nahi ho raha"): a tap on the photo shows every photo big + the description. */
+function ProductBig({ p, onClose }: { p: Product; onClose: () => void }) {
+  return (
+    <Sheet open title={p.name} onClose={onClose}>
+      {p.images.map((img, i) => (
+        <img
+          key={img}
+          src={uploadUrl(img)}
+          alt={p.images.length > 1 ? `${p.name}, photo ${i + 1}` : p.name}
+          className="mx-auto w-full max-w-[420px] rounded-xl bg-track object-contain"
+        />
+      ))}
+      <span className="text-[15px]">
+        <Money value={p.mrp} /> <small className="text-mut">MRP</small>
+      </span>
+      {p.description ? <p className="m-0 text-[13.5px] whitespace-pre-line">{p.description}</p> : null}
+    </Sheet>
+  );
+}
+
 function ProductCard({ p, qty }: { p: Product; qty: number }) {
   const img = p.images[0];
+  const [big, setBig] = useState(false);
   return (
     <Card className="gap-2 p-2.5">
       {img ? (
-        <img
-          src={uploadUrl(img)}
-          alt={p.name}
-          loading="lazy"
-          className="aspect-square w-full rounded-xl bg-track object-cover"
-        />
+        <button
+          type="button"
+          aria-label={`Show ${p.name} big`}
+          onClick={() => setBig(true)}
+          className="cursor-zoom-in rounded-xl border-0 bg-transparent p-0"
+        >
+          <img
+            src={uploadUrl(img)}
+            alt={p.name}
+            loading="lazy"
+            className="aspect-square w-full rounded-xl bg-track object-cover"
+          />
+        </button>
       ) : (
         <div className="flex aspect-square w-full items-center justify-center rounded-xl bg-track text-xs text-mut">
           No photo
@@ -75,6 +104,7 @@ function ProductCard({ p, qty }: { p: Product; qty: number }) {
           Add to cart
         </Button>
       )}
+      {big && <ProductBig p={p} onClose={() => setBig(false)} />}
     </Card>
   );
 }

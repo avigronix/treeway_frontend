@@ -152,7 +152,9 @@ function IssueButton() {
             ) : who.notFound && !codeErr ? (
               <span className="text-sm font-semibold text-b">No member with this ID.</span>
             ) : who.failed ? (
-              <span className="text-sm font-semibold text-b">Could not check the ID. Check the internet.</span>
+              <span className="text-sm font-semibold text-b">
+                Could not check the ID. Check the internet.
+              </span>
             ) : null}
             <TextField
               label="How many PINs"
@@ -173,8 +175,8 @@ function IssueButton() {
         ) : (
           <>
             <Note tone="warn">
-              Give <b>{qty} PIN(s)</b> to <b>{who.m?.full_name}</b> ({code.trim().toUpperCase()})? Reason: "{remark.trim()}". It is
-              saved with your name and the time.
+              Give <b>{qty} PIN(s)</b> to <b>{who.m?.full_name}</b> ({code.trim().toUpperCase()})? Reason: "
+              {remark.trim()}". It is saved with your name and the time.
             </Note>
             <div className="grid grid-cols-2 gap-2.5">
               <Button variant="ghost" disabled={busy} onClick={() => setConfirm(false)}>

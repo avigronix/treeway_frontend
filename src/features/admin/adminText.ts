@@ -1,3 +1,4 @@
+import type { Approval } from '@/api/admin';
 import { formatDayTime } from '@/lib/dates';
 import { formatCount } from '@/lib/money';
 import { CODE_RE } from '@/lib/validators';
@@ -376,4 +377,44 @@ export function super3Cell(m: {
   if (s.board !== null) return `Board ${s.board}${s.spot !== null ? ` · #${formatCount(s.spot)}` : ''}`;
   if (s.shares === 1) return '1st share on hold';
   return 'Not in yet';
+}
+
+type P = Record<string, unknown>;
+const str = (v: unknown) => (v == null ? '' : String(v));
+
+/** What the waiting action is, in simple words, from its saved details. */
+export function approvalText(a: Pick<Approval, 'action' | 'target' | 'payload'>): {
+  title: string;
+  detail: string;
+  link?: { to: string; label: string };
+} {
+  const p = a.payload as P;
+  switch (a.action) {
+    case 'payment_approve':
+      return {
+        title: 'Approve a payment',
+        detail: `Request no. ${a.target}${p.remark ? ` · "${str(p.remark)}"` : ''}`,
+        link: { to: '/admin/funds', label: 'Check the receipt and UTR in Payments' },
+      };
+    case 'wallet_debit':
+      return {
+        title: 'Take money from a wallet',
+        detail: `${str(p.user_code)} · ${str(p.wallet)} wallet · "${str(p.comment)}"`,
+      };
+    case 'pins_issue':
+      return {
+        title: 'Give PINs for cash',
+        detail: `${str(p.qty)} PIN(s) to ${str(p.user_code)} · "${str(p.remark)}"`,
+      };
+    case 'reverse_entry':
+      return { title: 'Reverse an entry', detail: `Entry no. ${str(p.ledger_id)} · "${str(p.reason)}"` };
+    case 'withdrawal_clear':
+      return {
+        title: 'Clear a big withdrawal before it is paid',
+        detail: `${str(p.full_name)} (${str(p.user_code)})`,
+        link: { to: '/admin/withdrawals', label: 'Check the account details in Withdrawals' },
+      };
+    default:
+      return { title: str(a.action), detail: a.target };
+  }
 }

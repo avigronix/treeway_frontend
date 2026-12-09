@@ -27,7 +27,7 @@ import { useWalletSummary } from '@/features/member/data';
 import { WalletAmount } from '@/features/member/HomeParts';
 import { MemberPage } from '@/features/member/MemberPage';
 import { useWithdrawals } from './data';
-import { amountText, bankHoldHoursLeft, canBePaid, checkAmount } from './moneyForm';
+import { allInSteps, amountText, bankHoldHoursLeft, canBePaid, checkAmount, toPaise } from './moneyForm';
 import { OtpSheet } from './OtpSheet';
 
 // C4 "Withdraw money" + C5 "Withdraw OTP". Email OTP, then the money is held at once; the team pays it to the
@@ -78,6 +78,17 @@ export default function Withdraw() {
 
   const balance = w.data?.income;
   const min = config?.min_withdraw;
+  const step = config?.withdraw_multiple;
+  const all = balance === undefined ? null : allInSteps(balance, step, min);
+  // "Only in multiples of ₹100: ₹200, ₹300, ₹400 …" (Vinay 8 Dec), from the server's minimum and step.
+  const stepHint = step
+    ? (() => {
+        const s = toPaise(step);
+        const first = Math.ceil(toPaise(min ?? step) / s) * s;
+        const like = [0, 1, 2].map((i) => formatMoney((first + i * s) / 100)).join(', ');
+        return `Only in multiples of ${formatMoney(step)}: ${like} …`;
+      })()
+    : null;
   const pending = list.data?.rows.find((r) => r.status === 'pending');
   const noBank = !!me && !canBePaid(me);
   const holdHours = bankHoldHoursLeft([me?.bank_updated_at, me?.upi_updated_at]);
@@ -88,7 +99,7 @@ export default function Withdraw() {
     .filter(Boolean)
     .join(' · ');
   const blocked = !!pending || !!noBank || holdHours > 0;
-  const check = checkAmount(text, { min, balance });
+  const check = checkAmount(text, { min, balance, step });
 
   const refresh = () => Promise.all([refreshMoney(qc), list.refetch()]);
 
@@ -196,6 +207,7 @@ export default function Withdraw() {
           }}
           error={amountErr}
         />
+        {stepHint && <span className="text-xs text-mut">{stepHint}</span>}
         <Pills
           label="Quick amounts"
           value=""
@@ -204,13 +216,14 @@ export default function Withdraw() {
             setAmountErr(null);
           }}
           items={[
-            ...QUICK.filter((q) => balance === undefined || q <= balance).map((q) => ({
+            ...QUICK.filter(
+              (q) => (balance === undefined || q <= balance) && (!step || toPaise(q) % toPaise(step) === 0),
+            ).map((q) => ({
               value: String(q),
               label: formatMoney(q),
             })),
-            ...(balance && balance > 0
-              ? [{ value: amountText(balance), label: `All ${formatMoney(balance)}` }]
-              : []),
+            // "All" = the most that can go in ₹100 steps (₹455.68 -> ₹400), not the odd balance (Vinay 8 Dec).
+            ...(all ? [{ value: amountText(all), label: `All ${formatMoney(all)}` }] : []),
           ]}
         />
         {(me?.bank_account || me?.upi_id || me?.upi_qr) && (

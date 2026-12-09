@@ -26,6 +26,7 @@ import { AdminTitle, FilterBar, CsvButton, Kpi, Kpis, Pager, Panel } from './Adm
 
 // G3 "Pay withdrawals" (+ L3 phone): first send the money by bank / UPI, then enter that UTR and press Paid.
 // Reject needs a reason; the money goes back to the member's Income Wallet at once.
+// 2-admin approval on (bhaiya, 7 Dec): a big one is first cleared by a second admin, and only then paid.
 
 type Status = 'pending' | 'paid' | 'rejected';
 type Bank = {
@@ -46,7 +47,36 @@ function Card({ w, onDone }: { w: AdminWithdrawal; onDone: (msg: string) => void
   const [rejectOpen, setRejectOpen] = useState(false);
   const [remark, setRemark] = useState('');
   const [error, setError] = useState<unknown>(null);
+  const [noOpen, setNoOpen] = useState(false);
+  const [noWhy, setNoWhy] = useState('');
+  const [noErr, setNoErr] = useState<string | null>(null);
 
+  // Second admin: ask (step 1), or say yes / no to another admin's ask. Every answer refreshes the list.
+  const [second, secondBusy] = useSingleFlight(async (what: 'ask' | 'yes' | 'no') => {
+    setError(null);
+    if (what === 'no' && noWhy.trim().length < 3) {
+      setNoErr('Write why (at least 3 letters).');
+      return;
+    }
+    try {
+      if (what === 'ask') {
+        await adminApi.askSecondAdmin(w.id);
+        onDone(`${w.full_name}: sent to a second admin. Pay only after they say yes.`);
+      } else if (w.approval_id != null) {
+        await adminApi.decideApproval(w.approval_id, what === 'yes' ? 'approve' : 'reject', noWhy.trim());
+        setNoOpen(false);
+        onDone(
+          what === 'yes'
+            ? `${w.full_name}: cleared. It can be paid now.`
+            : `${w.full_name}: you said no. It stays waiting; nothing was paid.`,
+        );
+      }
+    } catch (e) {
+      setError(e);
+    } finally {
+      await refresh(); // a lost answer may have worked: the list shows what the server has
+    }
+  });
   const [send, busy] = useSingleFlight(async (action: 'paid' | 'reject') => {
     setError(null);
     if (action === 'paid') {
@@ -77,6 +107,7 @@ function Card({ w, onDone }: { w: AdminWithdrawal; onDone: (msg: string) => void
       setError(e);
     }
   });
+  const anyBusy = busy || secondBusy;
 
   return (
     <article className="flex flex-col gap-2.5 rounded-2xl border border-line bg-white p-3.5">
@@ -143,23 +174,79 @@ function Card({ w, onDone }: { w: AdminWithdrawal; onDone: (msg: string) => void
 
       {w.status === 'pending' ? (
         <>
-          <span className="text-[13px] text-mut">Pay by bank or UPI, then enter the UTR</span>
-          <TextField
-            label="UTR of your payment"
-            autoCapitalize="characters"
-            value={utr}
-            onChange={(e) => setUtr(e.target.value)}
-            error={utrErr}
-          />
-          {error && !rejectOpen ? <ErrorBox error={error} /> : null}
-          <div className="grid grid-cols-2 gap-2.5">
-            <Button busy={busy} onClick={() => send('paid')}>
-              Paid
-            </Button>
-            <Button variant="danger" disabled={busy} onClick={() => setRejectOpen(true)}>
-              Reject
-            </Button>
-          </div>
+          {w.needs_second_admin ? (
+            <>
+              <Note tone="warn">
+                <b>Do not pay yet.</b> A second admin must say yes to this big withdrawal first.
+              </Note>
+              {!w.waiting_second_admin ? (
+                <Button busy={secondBusy} disabled={busy} onClick={() => second('ask')}>
+                  Ask a second admin
+                </Button>
+              ) : w.i_can_clear ? (
+                <>
+                  <span className="text-[13px]">
+                    <b>{w.asked_by_name}</b> asks you to check it. Check the account details above, then:
+                  </span>
+                  <div className="grid grid-cols-2 gap-2.5">
+                    <Button busy={secondBusy} disabled={busy} onClick={() => second('yes')}>
+                      Yes, clear it
+                    </Button>
+                    <Button variant="ghost" disabled={anyBusy} onClick={() => setNoOpen(true)}>
+                      No
+                    </Button>
+                  </div>
+                </>
+              ) : (
+                <Chip tone="wait">Waiting for a second admin · asked by {w.asked_by_name}</Chip>
+              )}
+              {error && !rejectOpen && !noOpen ? <ErrorBox error={error} /> : null}
+              <Button variant="danger" disabled={anyBusy} onClick={() => setRejectOpen(true)}>
+                Reject
+              </Button>
+              <Sheet
+                open={noOpen}
+                onClose={() => setNoOpen(false)}
+                title="Not cleared: why?"
+                locked={secondBusy}
+              >
+                <Note>
+                  The withdrawal stays waiting and nothing is paid. The other admin sees your reason.
+                </Note>
+                <TextAreaField
+                  label="Reason"
+                  value={noWhy}
+                  onChange={(e) => (setNoWhy(e.target.value), setNoErr(null))}
+                  error={noErr}
+                />
+                {error ? <ErrorBox error={error} /> : null}
+                <Button busy={secondBusy} onClick={() => second('no')}>
+                  Send
+                </Button>
+              </Sheet>
+            </>
+          ) : (
+            <>
+              {w.cleared_by_name ? <Chip tone="ok">Cleared by {w.cleared_by_name} · you can pay</Chip> : null}
+              <span className="text-[13px] text-mut">Pay by bank or UPI, then enter the UTR</span>
+              <TextField
+                label="UTR of your payment"
+                autoCapitalize="characters"
+                value={utr}
+                onChange={(e) => setUtr(e.target.value)}
+                error={utrErr}
+              />
+              {error && !rejectOpen ? <ErrorBox error={error} /> : null}
+              <div className="grid grid-cols-2 gap-2.5">
+                <Button busy={busy} disabled={secondBusy} onClick={() => send('paid')}>
+                  Paid
+                </Button>
+                <Button variant="danger" disabled={anyBusy} onClick={() => setRejectOpen(true)}>
+                  Reject
+                </Button>
+              </div>
+            </>
+          )}
           <Sheet
             open={rejectOpen}
             onClose={() => setRejectOpen(false)}

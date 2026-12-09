@@ -88,6 +88,7 @@ const I = {
   ),
   logout: svg(<path d="M15 4h4v16h-4M10 8l-4 4 4 4M6 12h10" />),
   audit: svg(<path d="M8 4h11v16H5V7zM8 4v3H5M9 11h6M9 15h6" />),
+  second: svg(<path d="M12 3l8 4v5c0 5-3.5 8-8 9-4.5-1-8-4-8-9V7zM9 12l2 2 4-4" />),
   cashbook: svg(<path d="M5 4h12a2 2 0 0 1 2 2v14H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h12M9 8h6M9 11h4" />),
   menu: svg(<path d="M4 6h16M4 12h16M4 18h16" />),
 };
@@ -147,6 +148,7 @@ function Menu({ onPick }: { onPick?: () => void }) {
       {sec('Money')}
       {link('/admin/funds', I.funds, 'Activation and funds', <Count n={q?.payment_requests} />)}
       {link('/admin/withdrawals', I.wd, 'Withdrawals', <Count n={q?.withdrawals} />)}
+      {link('/admin/approvals', I.second, 'Second admin', <Count n={q?.approvals_for_me} red />)}
       {link('/admin/pins', I.pins, 'PINs')}
       {link('/admin/income', I.income, 'Income and TDS')}
       {link('/admin/cashbook', I.cashbook, 'Cash Book')}
@@ -248,6 +250,12 @@ function groups(q: Queue | undefined): NavGroup[] {
           icon: Icon.withdraw,
           badge: <Count n={q?.withdrawals} />,
         },
+        {
+          to: '/admin/approvals',
+          label: 'Second admin',
+          icon: Icon.admins,
+          badge: <Count n={q?.approvals_for_me} red />,
+        },
         { to: '/admin/pins', label: 'PINs', icon: Icon.pins },
         { to: '/admin/income', label: 'Income and TDS', icon: Icon.income },
         { to: '/admin/cashbook', label: 'Cash Book', icon: Icon.cashbook },
@@ -291,6 +299,7 @@ function groups(q: Queue | undefined): NavGroup[] {
 const SECTIONS: [string, string][] = [
   ['/admin/funds', 'Activation and funds'],
   ['/admin/withdrawals', 'Withdrawals'],
+  ['/admin/approvals', 'Second admin'],
   ['/admin/pins', 'PINs'],
   ['/admin/income', 'Income and TDS'],
   ['/admin/cashbook', 'Cash Book'],

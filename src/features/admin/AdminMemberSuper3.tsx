@@ -232,7 +232,8 @@ export function Super3Tab({ code }: { code: string }) {
             small={
               d.board8_held > 0 ? (
                 <>
-                  Board 8 held <Money value={d.board8_held} /> (needs {d.board8_directs_needed} active directs)
+                  Board 8 held <Money value={d.board8_held} /> (needs {d.board8_directs_needed} active
+                  directs)
                 </>
               ) : undefined
             }

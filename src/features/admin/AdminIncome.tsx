@@ -120,10 +120,9 @@ function PayConfirm({ p, onClose }: { p: Schema<'PayoutPreview-Output'>; onClose
         <>
           <Note tone="warn">
             Royalty pool <Money value={p.royalty.pool_total} /> for{' '}
-            {formatCount(p.royalty.ranks.reduce((a, r) => a + r.members, 0))} places in the rank pools (a member
-            can be in 2; of it,{' '}
-            <Money value={p.royalty.to_company} /> goes to the company). S3 Level pool{' '}
-            <Money value={p.s3_level.pool_total} /> for {formatCount(p.s3_level.members)} members (
+            {formatCount(p.royalty.ranks.reduce((a, r) => a + r.members, 0))} places in the rank pools (a
+            member can be in 2; of it, <Money value={p.royalty.to_company} /> goes to the company). S3 Level
+            pool <Money value={p.s3_level.pool_total} /> for {formatCount(p.s3_level.members)} members (
             <Money value={p.s3_level.to_company} /> to the company). This cannot be undone.
           </Note>
           {error ? <ErrorBox error={error} /> : null}
@@ -193,8 +192,8 @@ function Payouts() {
             <span className="text-[13px] text-mut">
               Turnover <Money value={d.royalty.turnover} /> · each rank pool{' '}
               <Money value={d.royalty.pool_each_rank} />. Members are in the pool of their rank and the rank
-              below it. Skipped: the Distributor pool after 6 months, or Silver+ without the month's new joinings
-              (their share stays with the others in that pool).
+              below it. Skipped: the Distributor pool after 6 months, or Silver+ without the month's new
+              joinings (their share stays with the others in that pool).
             </span>
             {d.note && <Note>{d.note}</Note>}
           </Panel>
